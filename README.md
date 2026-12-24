@@ -49,6 +49,4 @@ docs/           사용법
 
 ## 화면
 
-| 탭 | 실행 항목 |
-|---|---|
-| <img src="docs/images/tabs.png" width="330"> | <img src="docs/images/launch-item.png" width="330"> |
+<img src="docs/images/window.png" width="600">
