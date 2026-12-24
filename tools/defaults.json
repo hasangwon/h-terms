@@ -1,0 +1,64 @@
+{
+  "app": {
+    "TabViewType": 2,
+    "HideTab": false,
+    "LeftTabBarWidth": 260.0,
+    "NSQuitAlwaysKeepsWindows": true,
+    "ShowSuiteNameInDockIcon": false,
+    "UseCustomTabBarFontSize": true,
+    "CustomTabBarFontSize": 13.0
+  },
+  "profile": {
+    "Show Rich Tab Content": true,
+    "Tab Content Layout": [
+      {
+        "id": "builtin.directory",
+        "size": "large"
+      },
+      {
+        "id": "builtin.title",
+        "size": "regular"
+      }
+    ],
+    "Tab Content Lines": {
+      "builtin.directory": {
+        "text": "\\(iterm2.folder_name(path: path?))",
+        "bold": true,
+        "collapse": false,
+        "separateColors": true,
+        "color": {
+          "Red Component": 0.1,
+          "Green Component": 0.1,
+          "Blue Component": 0.1,
+          "Alpha Component": 1.0,
+          "Color Space": "sRGB"
+        },
+        "darkColor": {
+          "Red Component": 0.96,
+          "Green Component": 0.96,
+          "Blue Component": 0.96,
+          "Alpha Component": 1.0,
+          "Color Space": "sRGB"
+        }
+      },
+      "builtin.title": {
+        "bold": false,
+        "separateColors": true,
+        "color": {
+          "Red Component": 0.35,
+          "Green Component": 0.35,
+          "Blue Component": 0.35,
+          "Alpha Component": 1.0,
+          "Color Space": "sRGB"
+        },
+        "darkColor": {
+          "Red Component": 0.74,
+          "Green Component": 0.74,
+          "Blue Component": 0.74,
+          "Alpha Component": 1.0,
+          "Color Space": "sRGB"
+        }
+      }
+    }
+  }
+}

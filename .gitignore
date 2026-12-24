@@ -1,0 +1,11 @@
+# iTerm2 소스와 빌드 결과. tools/setup.sh 와 tools/build.sh 로 다시 만든다
+/src/
+/build*/
+/dist*/
+
+# 내 설정
+/personal/
+/backup/
+
+.DS_Store
+__pycache__/

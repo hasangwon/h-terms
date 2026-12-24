@@ -1,0 +1,765 @@
+diff --git a/ThirdParty/PSMTabBarControl/source/PSMProgressIndicator.m b/ThirdParty/PSMTabBarControl/source/PSMProgressIndicator.m
+index ed2f23f..9b522cf 100644
+--- a/ThirdParty/PSMTabBarControl/source/PSMProgressIndicator.m
++++ b/ThirdParty/PSMTabBarControl/source/PSMProgressIndicator.m
+@@ -8,6 +8,7 @@
+ 
+ #import "PSMProgressIndicator.h"
+ #import <QuartzCore/QuartzCore.h>
++#import "iTerm2SharedARC-Swift.h"
+ 
+ @protocol PSMMinimalProgressIndicatorInterface <NSObject>
+ 
+@@ -188,7 +189,7 @@ - (void)setColor:(NSColor *)color {
+ @end
+ 
+ @implementation PSMProgressIndicator  {
+-    NSProgressIndicator *_indeterminateIndicator;
++    iTermSpinnerView *_indeterminateIndicator;
+     PSMDeterminateIndicator *_determinateIndicator;
+     PSMPausedIndicator *_pausedIndicator;
+     // Showing the pause glyph. Neither indeterminate (there is no spinner to
+@@ -200,8 +201,7 @@ - (instancetype)initWithFrame:(NSRect)frameRect {
+     self = [super initWithFrame:frameRect];
+     if (self) {
+         _indeterminate = YES;
+-        _indeterminateIndicator = [[NSProgressIndicator alloc] initWithFrame:self.bounds];
+-        _indeterminateIndicator.style = NSProgressIndicatorStyleSpinning;
++        _indeterminateIndicator = [[iTermSpinnerView alloc] initWithFrame:self.bounds];
+         _indeterminateIndicator.hidden = YES;
+ 
+         _determinateIndicator = [[PSMDeterminateIndicator alloc] initWithFrame:self.bounds];
+diff --git a/ThirdParty/PSMTabBarControl/source/PSMTabBarCell.m b/ThirdParty/PSMTabBarControl/source/PSMTabBarCell.m
+index c1bd251..d031fec 100644
+--- a/ThirdParty/PSMTabBarControl/source/PSMTabBarCell.m
++++ b/ThirdParty/PSMTabBarControl/source/PSMTabBarCell.m
+@@ -432,9 +432,10 @@ - (void)updateIndicators {
+         return;
+     }
+     PSMProgress effectiveProgress = _progress;
+-    if (self.state == NSControlStateValueOn) {
++    if (self.state == NSControlStateValueOn &&
++        [[self psmTabControlView] orientation] == PSMTabBarHorizontalOrientation) {
+         // For the active tab, act as though progress is stopped so we just indicate the processing
+-        // state.
++        // state. In a vertical bar no ring around the tab shows its progress, so the indicator does.
+         effectiveProgress = PSMProgressStopped;
+     }
+     switch (effectiveProgress) {
+diff --git a/ThirdParty/PSMTabBarControl/source/PSMTahoeTabStyle.swift b/ThirdParty/PSMTabBarControl/source/PSMTahoeTabStyle.swift
+index 5ed527e..4e62554 100644
+--- a/ThirdParty/PSMTabBarControl/source/PSMTahoeTabStyle.swift
++++ b/ThirdParty/PSMTabBarControl/source/PSMTahoeTabStyle.swift
+@@ -56,10 +56,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+ 
+     // Only a selected tab is filled with its tab color, with black or white
+     // text to stand out from it. An unselected one shows its color as a
+-    // border and a faint tint, so its text is on the bar.
++    // border and a faint tint, so its text is on the bar. So is the text of
++    // every tab in a vertical bar, where a selected tab is only tinted.
+     @objc(richLineColorAppearanceForCell:)
+     func richLineColorAppearance(for cell: PSMTabBarCell) -> NSAppearance? {
+-        guard cell.tabColor != nil, cell.state == .on else {
++        guard cell.tabColor != nil, cell.state == .on, drawsOutlines else {
+             return accessoryAppearance
+         }
+         return PSMTabRichContentRenderer.colorAppearance(contrastingWith: textColor(for: cell))
+@@ -686,7 +687,7 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+         let isFirst = (cell == tabBar?.cells().firstObject as? PSMTabBarCell)
+         let isLast = (cell == tabBar?.cells().lastObject as? PSMTabBarCell)
+         
+-        if tabBar?.window?.isKeyWindow == true && Self.drawsDropShadow {
++        if tabBar?.window?.isKeyWindow == true && Self.drawsDropShadow && drawsOutlines {
+             if cell.state == .on {
+                 drawDropShadow(cell: cell)
+             }
+@@ -989,6 +990,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+             attrStr.draw(in: labelRect)
+             return
+         }
++        if !drawsOutlines {
++            // The washes go behind the tabs. Outlines go around them, below.
++            drawTabGroupRunDecorations(forTabBar: bar, clipRect: clipRect)
++        }
++
+         // draw cells
+         var drawableCells = ((bar.cells() as? [PSMTabBarCell]) ?? []).filter { cell in
+             // Intersect against the shadow-inclusive dirty frame, not just the
+@@ -1089,7 +1095,33 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+         // stack balanced against the outer save/defer that wraps the whole method.
+         NSGraphicsContext.current?.restoreGraphicsState()
+         NSGraphicsContext.current?.saveGraphicsState()
+-        drawTabGroupRunDecorations(forTabBar: bar, clipRect: clipRect)
++        if drawsOutlines {
++            drawTabGroupRunDecorations(forTabBar: bar, clipRect: clipRect)
++        }
++    }
++
++    // MARK: - Washes
++
++    // A vertical bar gives every tab a row, and a line around each tab and each
++    // group adds up to more lines than text. There, translucent fills alone say
++    // which tab is selected and which tabs belong together.
++    private var drawsOutlines: Bool {
++        return orientation == .horizontalOrientation
++    }
++
++    private static let groupWashAlpha: CGFloat = 0.13
++    // With no outlines, a strip of bar keeps a group apart from what is above it.
++    private static let groupWashGap: CGFloat = 3
++
++    // What goes behind a tab in a vertical bar, or nil for nothing.
++    private func wash(tabColor: NSColor?, selected: Bool, highlighted: Bool) -> NSColor? {
++        if let tabColor {
++            return tabColor.withAlphaComponent(selected ? 0.32 : (highlighted ? 0.2 : 0.13))
++        }
++        if selected {
++            return NSColor.labelColor.withAlphaComponent(0.15)
++        }
++        return highlighted ? NSColor.labelColor.withAlphaComponent(0.06) : nil
+     }
+ 
+     // The selected tab is a pill, which is mark enough.
+@@ -1203,7 +1235,7 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+             if horizontal {
+                 self.drawTabGroupRun(chip: chip, tabsRect: tabsRect, firstTab: firstTab, groupID: gid, bar: bar)
+             } else {
+-                self.drawTabGroupRunVertical(chip: chip, tabsRect: tabsRect, firstTab: firstTab, groupID: gid, bar: bar)
++                self.drawTabGroupRunVertical(chip: chip, tabsRect: tabsRect, groupID: gid, bar: bar)
+             }
+         })
+         // A fully collapsed run has no visible member tabs, so the run block
+@@ -1261,10 +1293,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+         let leftOut = (bar.orientation == .horizontalOrientation)
+             ? leftOutset(forChip: chip, bar: bar)
+             : outset
++        let gap = drawsOutlines ? 0 : Self.groupWashGap
+         let pill = NSRect(x: chip.frame.minX - leftOut,
+-                          y: base.minY - outset,
++                          y: base.minY - outset + gap,
+                           width: chip.frame.width + outset + leftOut,
+-                          height: base.height + 2 * outset)
++                          height: base.height + 2 * outset - gap)
+         guard pill.width > 0, pill.height > 0 else {
+             return
+         }
+@@ -1294,13 +1327,18 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+         }
+         let radius = outsetCornerRadius(for: pill, outset: outset)
+ 
+-        // Group-color pill body.
+-        groupColor.set()
+-        roundedPath(pill.insetBy(dx: 0.5, dy: 0.5), radius: radius).fill()
++        if drawsOutlines {
++            // Group-color pill body.
++            groupColor.set()
++            roundedPath(pill.insetBy(dx: 0.5, dy: 0.5), radius: radius).fill()
+ 
+-        let capsuleRadius = pillCornerRadius(for: capsule)
+-        bgColor.set()
+-        roundedPath(capsule, radius: capsuleRadius).fill()
++            let capsuleRadius = pillCornerRadius(for: capsule)
++            bgColor.set()
++            roundedPath(capsule, radius: capsuleRadius).fill()
++        } else {
++            groupColor.withAlphaComponent(Self.groupWashAlpha).set()
++            roundedPath(pill, radius: radius).fill()
++        }
+ 
+         // Label: "Name  N" (or just "N" when unnamed), left-aligned, leaving room
+         // for the chevron at the right.
+@@ -1359,10 +1397,12 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+         // expanded one -- not thinner or inset. The solid body fill above stops at
+         // pill.insetBy(0.5); this stroke, centered there, carries the group color
+         // back out to the pill edge to match.
+-        groupColor.set()
+-        let outline = roundedPath(pill.insetBy(dx: 0.5, dy: 0.5), radius: radius)
+-        outline.lineWidth = 1
+-        outline.stroke()
++        if drawsOutlines {
++            groupColor.set()
++            let outline = roundedPath(pill.insetBy(dx: 0.5, dy: 0.5), radius: radius)
++            outline.lineWidth = 1
++            outline.stroke()
++        }
+ 
+         // Drop-target feedback: while a dragged tab is poised to join this
+         // collapsed group, ring the pill in the accent color so the user sees the
+@@ -1494,10 +1534,9 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+     // capsule hugs the first (top) tab.
+     private func drawTabGroupRunVertical(chip: PSMTabBarCell,
+                                          tabsRect: NSRect,
+-                                         firstTab: PSMTabBarCell?,
+                                          groupID: String,
+                                          bar: PSMTabBarControl) {
+-        let (groupColor, bgColor, name) = tabGroupChrome(forGroupID: groupID, bar: bar)
++        let (groupColor, _, name) = tabGroupChrome(forGroupID: groupID, bar: bar)
+         // Match the collapsed chip's label color (labelColor) so a group's name
+         // reads the same collapsed or expanded, rather than taking the first tab's
+         // text color.
+@@ -1505,10 +1544,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+ 
+         let chipFrame = chip.frame
+         let outset = runOutset(forChip: chip)
++        let top = chipFrame.minY + Self.groupWashGap
+         var pill = NSRect(x: tabsRect.minX - outset,
+-                          y: chipFrame.minY,
++                          y: top,
+                           width: tabsRect.width + 2 * outset,
+-                          height: tabsRect.maxY + outset - chipFrame.minY)
++                          height: tabsRect.maxY + outset - top)
+         // Clamp the bottom to the top of the first cell after the group so the
+         // outline never overlaps it. During a slide the last member can be
+         // momentarily zero-height, whose backgroundRect extent + outset would
+@@ -1523,60 +1563,19 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+         guard pill.width > 0, pill.height > 0 else {
+             return
+         }
+-        let firstVis = firstTab.map { backgroundRect(for: $0.frame) } ?? tabsRect
+-        // Two radii. The enclosing pill's corner radius (top cap + outline) must
+-        // stay STABLE during a vertical collapse/expand slide, so derive it from
+-        // the chip's expanded header height -- not from the first member, whose
+-        // height animates 0<->full, nor from the chip's frame, whose height
+-        // animates too when a collapsed chip shows rich content lines -- either
+-        // would warp the top cap and the outline. The concave carve below still
+-        // hugs the (animating) first tab, so it uses the member's own radius. At
+-        // standard heights the two are equal (chip height == tab height). Rows
+-        // made taller for rich tab content keep a shorter header, which differs
+-        // from the tabs' capped radius by a point. Mid-slide the run shows only
+-        // the name capsule; the collapsed chip's lines appear when it takes over.
++        // The corner radius must stay STABLE during a collapse/expand slide, so
++        // derive it from the chip's expanded header height -- not from the chip's
++        // frame, whose height animates when a collapsed chip shows rich content
++        // lines. Near full collapse the pill gets shorter than twice that radius,
++        // so clamp it there.
+         var headerFrame = chipFrame
+         headerFrame.size.height = min(chipFrame.height,
+                                       bar.height(ofTabGroupChipCell: chip, collapsed: false) - 1)
+-        let chipHalfHeight = backgroundRect(for: headerFrame).height / 2.0
+         let cornerRadius = pillCornerRadius(for: backgroundRect(for: headerFrame)) + outset
+-        let tabRadius = pillCornerRadius(for: firstVis)
+-        // Near full collapse the pill gets shorter than twice the (stable) corner
+-        // radius, so its rounded caps overlap into thin-line artifacts; clamp the
+-        // radius to half the pill height there.
+-        let effCorner = min(cornerRadius, pill.height / 2.0)
+-
+-        // Group-color fill for the top of the run: the rounded top cap plus the
+-        // connector area, whose BOTTOM edge hugs the first tab's top with a gap.
+-        // Clip to the first member's middle so the fill is just the top band +
+-        // connector, NEVER the whole pill (which would paint over every member
+-        // tab). The carve subtracts the tab, so the visible connector is a fixed
+-        // strip from the chip band down to the member's (stable) top edge.
+-        // Once there is less than half a tab of member under the chip, drop the
+-        // solid fill ENTIRELY and let just the outline stand: near collapse the
+-        // carve of a near-zero member produces a bad shape, and an outline-only
+-        // chip is the clean way to bridge to the settled collapsed chip.
+-        let bGap = Self.groupChipToTabGap
+-        let connectorVisible = firstVis.height >= chipHalfHeight
+-        let clipBottom = firstVis.midY
+-        if connectorVisible && clipBottom > pill.minY {
+-            NSGraphicsContext.saveGraphicsState()
+-            NSRect(x: pill.minX, y: pill.minY,
+-                   width: pill.width, height: clipBottom - pill.minY).clip()
+-            let region = roundedPath(NSRect(x: pill.minX,
+-                                            y: pill.minY,
+-                                            width: pill.width,
+-                                            height: (clipBottom - pill.minY) + effCorner),
+-                                     radius: effCorner)
+-            region.append(roundedPath(firstVis.insetBy(dx: -bGap, dy: -bGap), radius: tabRadius + bGap))
+-            region.windingRule = .evenOdd
+-            groupColor.set()
+-            region.fill()
+-            NSGraphicsContext.restoreGraphicsState()
+-        }
++        groupColor.withAlphaComponent(Self.groupWashAlpha).set()
++        roundedPath(pill, radius: min(cornerRadius, pill.height / 2.0)).fill()
+ 
+-        // Name capsule (tabbar background) at the top, spanning the width, with a
+-        // 1pt group-color margin. The name is left-aligned.
++        // The name goes at the top, left-aligned, where the collapsed chip has it.
+         let capsuleMargin = Self.groupNameCapsuleMargin
+         let font = Self.groupNameFont
+         let textHeight = ceil(font.ascender - font.descender)
+@@ -1585,9 +1584,6 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+                              y: pill.minY + capsuleMargin,
+                              width: pill.width - capsuleMargin * 2,
+                              height: capsuleHeight)
+-        let capsuleRadius = pillCornerRadius(for: capsule)
+-        bgColor.set()
+-        roundedPath(capsule, radius: capsuleRadius).fill()
+ 
+         if !name.isEmpty {
+             let para = NSMutableParagraphStyle()
+@@ -1604,12 +1600,6 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+             PSMTabSearchHighlight.highlighting(NSAttributedString(string: name, attributes: attrs),
+                                            query: tabBar?.searchHighlightQuery).draw(in: textRect)
+         }
+-
+-        // Enclosing pill outline (1pt), inset a half point so the stroke is crisp.
+-        groupColor.set()
+-        let outline = roundedPath(pill.insetBy(dx: 0.5, dy: 0.5), radius: effCorner)
+-        outline.lineWidth = 1
+-        outline.stroke()
+     }
+ 
+     var dividerColor: NSColor {
+@@ -1738,6 +1728,13 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+                                         highlightAmount: CGFloat,
+                                         window: NSWindow?) -> NSColor {
+         DLog("Computing effective background color for tab with color \(String(describing: tabColor)) selected=\(selected) highlight=\(highlightAmount)")
++        if !drawsOutlines {
++            let bar = Self.backgroundColor.it_srgbForColor(in: window)
++            guard let fill = wash(tabColor: tabColor, selected: selected, highlighted: highlightAmount > 0) else {
++                return bar
++            }
++            return bar.blended(withFraction: fill.alphaComponent, of: fill.withAlphaComponent(1)) ?? bar
++        }
+         let base = backgroundColorSelected(selected, highlightAmount: highlightAmount).it_srgbForColor(in: window)
+         DLog("base=\(base)")
+         
+@@ -1773,10 +1770,17 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+                                           highlightAmount: CGFloat,
+                                           horizontal: Bool,
+                                           isHighlighted: Bool) {
+-        backgroundColorSelected(selected, highlightAmount: isHighlighted ? 1.0 : 0.0).set()
+-        
+         let rect = backgroundRect(for: cellFrame)
+         let path = pillPath(for: rect)
++        guard drawsOutlines else {
++            if let fill = wash(tabColor: tabColor, selected: selected, highlighted: isHighlighted) {
++                fill.set()
++                path.fill()
++            }
++            return
++        }
++        backgroundColorSelected(selected, highlightAmount: isHighlighted ? 1.0 : 0.0).set()
++        
+         // On macOS 27 an unselected tab that isn't under the mouse is just the
+         // bar, so leave the bar (and its rim) showing.
+         let drawsFill: Bool
+@@ -2234,6 +2238,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+         DLog("cell=\(cell)")
+         let selected = (cell.state == .on)
+         
++        if !drawsOutlines {
++            // The colors below suit opaque tabs. A wash leaves the bar showing,
++            // so what is readable on the bar is readable on the tab.
++            return selected ? .labelColor : .secondaryLabelColor
++        }
+         if anyTabHasColor() {
+             DLog("anyTabHasColor. computing tab color brightness.")
+             let cellBrightness = tabColorBrightness(cell)
+diff --git a/iTerm2.xcodeproj/project.pbxproj b/iTerm2.xcodeproj/project.pbxproj
+index c52eb62..e49e67f 100644
+--- a/iTerm2.xcodeproj/project.pbxproj
++++ b/iTerm2.xcodeproj/project.pbxproj
+@@ -9304,7 +9304,37 @@
+ 		FFC0CAAEB95C4E4BB2939E6F /* mul */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = mul; path = mul.lproj/AboutWindow.xcstrings; sourceTree = "<group>"; };
+ /* End PBXFileReference section */
+ 
++/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
++		4C41554E4348455200000002 /* Exceptions for "Launcher" folder in "iTerm2SharedARC" target */ = {
++			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
++			membershipExceptions = (
++				Launcher.xcstrings,
++			);
++			target = A66717851DCE36C3000CE608 /* iTerm2SharedARC */;
++		};
++		4C41554E4348455200000003 /* Exceptions for "Launcher" folder in "iTerm2" target */ = {
++			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
++			membershipExceptions = (
++				Launcher.xcstrings,
++			);
++			target = 874206460564169600CFC3F1 /* iTerm2 */;
++		};
++/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
++
+ /* Begin PBXFileSystemSynchronizedRootGroup section */
++		4C41554E4348455200000001 /* Launcher */ = {
++			isa = PBXFileSystemSynchronizedRootGroup;
++			exceptions = (
++				4C41554E4348455200000002 /* Exceptions for "Launcher" folder in "iTerm2SharedARC" target */,
++				4C41554E4348455200000003 /* Exceptions for "Launcher" folder in "iTerm2" target */,
++			);
++			explicitFileTypes = {
++			};
++			explicitFolders = (
++			);
++			path = Launcher;
++			sourceTree = "<group>";
++		};
+ 		9C0F690213C696BCC28C2EDF /* PerformanceTests */ = {
+ 			isa = PBXFileSystemSynchronizedRootGroup;
+ 			exceptions = (
+@@ -9671,6 +9701,7 @@
+ 				34B14961CB6901906CE8D6BB /* Keychain */,
+ 				DEAECF4A77A404968B6B9C5E /* DragAndDrop */,
+ 				E1544F152E3FDAA029F3DC53 /* TabGroups */,
++				4C41554E4348455200000001 /* Launcher */,
+ 				9E8EE77086E04B6E9BACAF1D /* Localizable.xcstrings */,
+ 				E85C9259B4BF4E83BBC22D64 /* InfoPlist.xcstrings */,
+ 			);
+@@ -17050,6 +17081,9 @@
+ 				A6EC804E281BBBE100493544 /* PBXTargetDependency */,
+ 				72C2CC5C310C06D75087E2A6 /* PBXTargetDependency */,
+ 			);
++			fileSystemSynchronizedGroups = (
++				4C41554E4348455200000001 /* Launcher */,
++			);
+ 			name = iTerm2SharedARC;
+ 			productName = SSKeychain;
+ 			productReference = A667195C1DCE36C3000CE608 /* libiTerm2SharedARC.a */;
+diff --git a/sources/AppKit/iTermApplicationDelegate.m b/sources/AppKit/iTermApplicationDelegate.m
+index 1a8e97c..6168ae8 100644
+--- a/sources/AppKit/iTermApplicationDelegate.m
++++ b/sources/AppKit/iTermApplicationDelegate.m
+@@ -1666,6 +1666,7 @@ - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
+     // When running an isolated instance via -suite, overlay the suite name on
+     // the dock icon so it's obvious which instance this dock icon belongs to.
+     [iTermSuiteDockTileView configureDockTileIfNeeded];
++    [iTermLauncherMainMenu install];
+     [[iTermFlowControlMonitor instance] start];
+ 
+     // Record whether the previous shutdown ran to completion. +lastShutdownWasClean
+diff --git a/sources/AppKit/main.m b/sources/AppKit/main.m
+index 3db7250..3a9a914 100644
+--- a/sources/AppKit/main.m
++++ b/sources/AppKit/main.m
+@@ -29,6 +29,16 @@ @interface iTermTestHostIsolation : NSObject
+ + (NSString *)suiteNameForBase:(NSString *)base;
+ @end
+ 
++static void UseSuite(NSString *base) {
++    // A unit-test host gets its own copy of the suite so parallel workers and later runs
++    // don't see each other's settings.
++    NSString *suiteName = [iTermTestHostIsolation suiteNameForBase:base];
++    [iTermUserDefaults setCustomSuiteName:suiteName];
++    // Also set the custom socket prefix for file descriptor sockets
++    NSString *prefix = [NSString stringWithFormat:@"%@.socket.", suiteName];
++    iTermFileDescriptorSetSocketNamePrefix(prefix.UTF8String);
++}
++
+ int main(int argc, const char *argv[]) {
+     if (argc >= 2 && !strcmp(argv[1], "--help")) {
+         fprintf(stderr, "Usage: iTerm2 [--command=command] [-suite suite-name] [-compare-rendering string]\n");
+@@ -54,18 +64,21 @@ int main(int argc, const char *argv[]) {
+     // Parse -suite argument before any UserDefaults access.
+     // Uses -suite (not --suite=) so Cocoa's argument parser treats it as a
+     // standard -key value pair and doesn't misparse subsequent arguments.
++    // A build packaged to run beside the release names its own suite and defaults in Info.plist.
++    NSString *suite = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"ITDefaultSuite"];
+     for (int i = 1; i + 1 < argc; i++) {
+         if (strcmp(argv[i], "-suite") == 0) {
+-            // A unit-test host gets its own copy of the suite so parallel workers and later runs
+-            // don't see each other's settings.
+-            NSString *suiteName = [iTermTestHostIsolation suiteNameForBase:[NSString stringWithUTF8String:argv[i + 1]]];
+-            [iTermUserDefaults setCustomSuiteName:suiteName];
+-            // Also set the custom socket prefix for file descriptor sockets
+-            NSString *prefix = [NSString stringWithFormat:@"%@.socket.", suiteName];
+-            iTermFileDescriptorSetSocketNamePrefix(prefix.UTF8String);
++            suite = [NSString stringWithUTF8String:argv[i + 1]];
+             break;
+         }
+     }
++    if (suite) {
++        UseSuite(suite);
++    }
++    NSDictionary *bundledDefaults = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"ITDefaultPreferences"];
++    if (bundledDefaults) {
++        [[iTermUserDefaults userDefaults] registerDefaults:bundledDefaults];
++    }
+     [iTermInstanceLock acquire];
+     if ([[iTermUserDefaults userDefaults] boolForKey:@"MetalCaptureEnabled"]) {
+         setenv("MTL_CAPTURE_ENABLED", "1", 1);
+diff --git a/sources/Language/iTermBuiltInFunctions.m b/sources/Language/iTermBuiltInFunctions.m
+index 5fdd4c2..a915b81 100644
+--- a/sources/Language/iTermBuiltInFunctions.m
++++ b/sources/Language/iTermBuiltInFunctions.m
+@@ -216,6 +216,7 @@ + (void)registerStandardFunctions {
+     [iTermColorAlphaBuiltInFunction registerBuiltInFunction];
+     [iTermInterpolateBuiltInFunction registerBuiltInFunction];
+     [iTermEscapeHTMLBuiltInFunction registerBuiltInFunction];
++    [iTermFolderNameBuiltInFunction registerBuiltInFunction];
+     [iTermURLEncodeBuiltInFunction registerBuiltInFunction];
+     [iTermTmuxFormatBuiltInFunction registerBuiltInFunction];
+     [iTermSetStatusBuiltInFunction registerBuiltInFunction];
+diff --git a/sources/PTYSession/PTYSession.h b/sources/PTYSession/PTYSession.h
+index 35b725f..738b6d5 100644
+--- a/sources/PTYSession/PTYSession.h
++++ b/sources/PTYSession/PTYSession.h
+@@ -684,6 +684,9 @@ backgroundColor:(nullable NSColor *)backgroundColor;
+ // they change.
+ - (void)updateTabContent;
+ @property(nonatomic, readonly, nullable) iTermSessionTabStatus *tabStatus;
++// The user has seen whatever result the status was holding for them, so a finished or failed status
++// becomes idle.
++- (void)acknowledgeTabStatus;
+ // True while a status from a saved arrangement is being adopted, so the change is a
+ // restoration rather than news.
+ @property(nonatomic, readonly) BOOL tabStatusIsBeingRestored;
+diff --git a/sources/PTYSession/PTYSession.m b/sources/PTYSession/PTYSession.m
+index 3cd700d..9949f64 100644
+--- a/sources/PTYSession/PTYSession.m
++++ b/sources/PTYSession/PTYSession.m
+@@ -13054,14 +13054,8 @@ - (BOOL)shouldAcceptKeyDownEvent:(NSEvent *)event {
+         }
+         _lastInput = [NSDate timeIntervalSinceReferenceDate];
+         [_directoryTracker userDidPressKey];
+-        // Typing in the session means its result has been seen. That is an
+-        // acknowledgment, not news, so it posts no notification.
+-        if (_programStatusController || _tabStatusController) {
+-            [self.tabStatusController acknowledge:^{
+-                [_programStatusController userDidPressKey];
+-                [_tabStatusController userDidPressKey];
+-            }];
+-        }
++        // Typing in the session means its result has been seen.
++        [self acknowledgeTabStatus];
+         if ([_view.currentAnnouncement handleKeyDown:event]) {
+             return NO;
+         }
+@@ -28909,6 +28903,17 @@ - (void)maybePostTabStatusNotificationWithPreviousStatusText:(NSString *)previou
+         viewIndex:[self screenViewIndex]];
+ }
+ 
++// An acknowledgment is not news, so it posts no notification.
++- (void)acknowledgeTabStatus {
++    if (!_programStatusController && !_tabStatusController) {
++        return;
++    }
++    [self.tabStatusController acknowledge:^{
++        [_programStatusController userDidPressKey];
++        [_tabStatusController userDidPressKey];
++    }];
++}
++
+ - (void)clearTabStatus {
+     if (![_tabStatusController clearStatus]) {
+         return;
+diff --git a/sources/TerminalView/PTYTab.h b/sources/TerminalView/PTYTab.h
+index d5d220a..e847199 100644
+--- a/sources/TerminalView/PTYTab.h
++++ b/sources/TerminalView/PTYTab.h
+@@ -99,6 +99,8 @@ typedef NS_ENUM(NSInteger, iTermHiddenFloatingPanesActivity) {
+ // The icon a tab shows after its session ends.
+ + (NSImage *)deadImageWithAppearance:(NSAppearance *)appearance;
+ @property(nonatomic, readonly) VT100ScreenProgress progress;
++// Marks the results this tab's sessions are holding as seen, if the user can see them now.
++- (void)acknowledgeTabStatusIfVisible;
+ 
+ // Size we should report to fit the current layout
+ @property(nonatomic, readonly) NSSize tmuxSize;
+diff --git a/sources/TerminalView/PTYTab.m b/sources/TerminalView/PTYTab.m
+index 0b7ab9e..48e7573 100644
+--- a/sources/TerminalView/PTYTab.m
++++ b/sources/TerminalView/PTYTab.m
+@@ -939,9 +939,13 @@ - (void)setState:(NSUInteger)flagsToSet reset:(NSUInteger)flagsToReset {
+ // (see iTermTabGroupAttention), so it must stay the single source of the
+ // precedence -updateIcon uses.
+ - (iTermTabIconKind)iconKind {
++    const iTermTabActivity activity = self.activity;
++    // The indicator shows a running program and a quiet one has nothing to show.
++    const BOOL statusHasIcon = (activity != iTermTabActivityRunning && activity != iTermTabActivityQuiet);
+     if (_aggregatedTabStatus.hasActiveStatus &&
+         _aggregatedTabStatus.hasIndicator &&
+-        iTermUserDefaults.showSessionStatusInTabSubtitle) {
++        iTermUserDefaults.showSessionStatusInTabSubtitle &&
++        statusHasIcon) {
+         return iTermTabIconKindStatus;
+     }
+     if (_state & kPTYTabDeadState) {
+@@ -950,6 +954,10 @@ - (iTermTabIconKind)iconKind {
+     if (_state & kPTYTabBellState) {
+         return iTermTabIconKindBell;
+     }
++    if (!statusHasIcon) {
++        // The program says what it is doing, so output alone means nothing.
++        return iTermTabIconKindNone;
++    }
+     const BOOL showNewOutput = [iTermPreferences boolForKey:kPreferenceKeyShowNewOutputIndicator];
+     if (showNewOutput && (_state & kPTYTabNewOutputState)) {
+         return iTermTabIconKindNewOutput;
+@@ -1002,6 +1010,7 @@ - (void)updateIcon {
+ - (void)showSessionStatusInTabSubtitleDidChange:(NSNotification *)notification {
+     [self _refreshLabels:nil];
+     [self updateIcon];
++    [self updateIndicator];
+ }
+ 
+ // The colors a status is drawn in may have changed: an override was edited
+@@ -1075,7 +1084,20 @@ - (NSImage *)snoozedTabStatusImage {
+     return [iTermSessionTabStatus snoozedImageWithColor:color size:16];
+ }
+ 
++// What the program in the tab says it is doing, or Other if it doesn't say or the user turned
++// statuses in tabs off.
++- (iTermTabActivity)activity {
++    if (!_aggregatedTabStatus.hasActiveStatus || !iTermUserDefaults.showSessionStatusInTabSubtitle) {
++        return iTermTabActivityOther;
++    }
++    return _aggregatedTabStatus.activity;
++}
++
+ - (NSImage *)tabStatusDotImage {
++    NSImage *mark = [iTermTabActivityMark imageForActivity:self.activity];
++    if (mark) {
++        return mark;
++    }
+     iTermSRGBColor srgb = _aggregatedTabStatus.displayIndicatorColor;
+     NSColor *dotColor = [NSColor colorWithSRGBRed:srgb.r green:srgb.g blue:srgb.b alpha:1];
+     BOOL isDark = [self.realParentWindow.window.effectiveAppearance
+@@ -1697,6 +1719,9 @@ - (BOOL)realIsProcessing {
+ - (BOOL)isProcessing {
+     return (![iTermPreferences hideTabActivityIndicator] &&
+             isProcessing_ &&
++            // A program that reports its status is busy when it says so (see -progress), not
++            // whenever it prints something.
++            self.activity == iTermTabActivityOther &&
+             ![self isForegroundTab]);
+ }
+ 
+@@ -10127,6 +10152,20 @@ - (void)sessionTabStatusDidChange:(PTYSession *)session {
+         [[iTermDockBadgeController sharedInstance] sessionDidLeaveWaiting:session.guid];
+     }
+     [self updateAggregatedTabStatus];
++    // The status is still being applied, so let that finish before changing it again.
++    __weak __typeof(self) weakSelf = self;
++    dispatch_async(dispatch_get_main_queue(), ^{
++        [weakSelf acknowledgeTabStatusIfVisible];
++    });
++}
++
++- (void)acknowledgeTabStatusIfVisible {
++    if (!self.isForegroundTab || !self.realParentWindow.window.isKeyWindow) {
++        return;
++    }
++    for (PTYSession *session in self.sessions) {
++        [session acknowledgeTabStatus];
++    }
+ }
+ 
+ - (iTermSessionTabStatus *)aggregatedTabStatus {
+@@ -10213,10 +10252,17 @@ - (void)updateAggregatedTabStatusMayRing:(BOOL)mayRing {
+     }
+ 
+     [self updateIcon];
++    [self updateIndicator];
+     [self _refreshLabels:nil];
+     [_delegate tabDidChangeTabStatus:self];
+ }
+ 
++// Both of these depend on the status.
++- (void)updateIndicator {
++    [_delegate tab:self didChangeProcessingStatus:self.isProcessing];
++    [_delegate tab:self progressDidChange:self.progress];
++}
++
+ - (void)session:(PTYSession *)session setFilter:(NSString *)filter {
+     [self setFilter:filter inSession:session];
+ }
+@@ -10242,6 +10288,23 @@ - (void)sessionProcessInfoProviderDidChange:(PTYSession *)session {
+ }
+ 
+ - (VT100ScreenProgress)progress {
++    const VT100ScreenProgress reported = self.reportedProgress;
++    switch (self.activity) {
++        case iTermTabActivityOther:
++            return reported;
++        case iTermTabActivityRunning:
++            return VT100ScreenProgressIsVisible(reported) ? reported : VT100ScreenProgressIndeterminate;
++        case iTermTabActivityQuiet:
++        case iTermTabActivityFinished:
++        case iTermTabActivityNeedsUser:
++        case iTermTabActivityFailed:
++            // The indicator would hide the icon that says so.
++            return VT100ScreenProgressStopped;
++    }
++}
++
++// The progress a session's program reported through the progress protocol.
++- (VT100ScreenProgress)reportedProgress {
+     const VT100ScreenProgress activeProgress = self.activeSession.screen.progress;
+     if (VT100ScreenProgressIsVisible(activeProgress)) {
+         return activeProgress;
+diff --git a/sources/TerminalView/PseudoTerminal.m b/sources/TerminalView/PseudoTerminal.m
+index 93914fe..7f6537e 100644
+--- a/sources/TerminalView/PseudoTerminal.m
++++ b/sources/TerminalView/PseudoTerminal.m
+@@ -6104,6 +6104,7 @@ - (void)windowDidBecomeKey:(NSNotification *)aNotification {
+     if ([iTermAdvancedSettingsModel clearBellIconAggressively]) {
+         [self.currentSession setBell:NO];
+     }
++    [self.currentTab acknowledgeTabStatusIfVisible];
+     [self updateUseMetalInAllTabs];
+     [_contentView updateDivisionViewAndWindowNumberLabel];
+     [self.currentSession.view.findDriver owningViewDidBecomeFirstResponder];
+@@ -8603,6 +8604,7 @@ - (void)tabView:(NSTabView *)tabView didSelectTabViewItem:(NSTabViewItem *)tabVi
+     if ([iTermAdvancedSettingsModel clearBellIconAggressively]) {
+         [self.currentSession setBell:NO];
+     }
++    [self.currentTab acknowledgeTabStatusIfVisible];
+     [self updateUseMetalInAllTabs];
+     [self.scope setValue:self.currentTab.variables forVariableNamed:iTermVariableKeyWindowCurrentTab];
+     [self updateForTransparency:self.ptyWindow];
+@@ -9938,6 +9940,8 @@ - (NSMenu *)tabView:(NSTabView *)tabView menuForTabViewItem:(NSTabViewItem *)tab
+         item.target = self;
+     }
+ 
++    [iTermLauncherTabMenu customizeMenu:rootMenu forTab:theTab inWindow:self];
++
+     return rootMenu;
+ }
+ 
+diff --git a/sources/TerminalView/iTermRootTerminalView.m b/sources/TerminalView/iTermRootTerminalView.m
+index 2fdc771..bed3536 100644
+--- a/sources/TerminalView/iTermRootTerminalView.m
++++ b/sources/TerminalView/iTermRootTerminalView.m
+@@ -1582,7 +1582,7 @@ - (void)returnTabBarControlView:(iTermTabBarControlView *)tabBarControl {
+     assert(_tabBarControlOnLoan);
+     _tabBarControlOnLoan = NO;
+     [_tabBarBacking addSubview:tabBarControl];
+-    _tabBarControl.frame = _tabBarBacking.bounds;
++    _tabBarControl.frame = [self tabBarControlFrameInBacking];
+     _tabBarControl = tabBarControl;
+     [self.tabBarControl updateFlashing];
+     _tabBarBacking.hidden = NO;
+@@ -2047,7 +2047,12 @@ - (void)setTabBarFrame:(NSRect)frame {
+         frame = NSMakeRect(NSMinX(self.bounds), NSMaxY(self.bounds), NSWidth(self.bounds), 0);
+     }
+     _tabBarBacking.frame = frame;
+-    self.tabBarControl.frame = _tabBarBacking.bounds;
++    self.tabBarControl.frame = [self tabBarControlFrameInBacking];
++}
++
++// The backing holds the launcher bar below a vertical tab bar. The tab bar gets the rest.
++- (NSRect)tabBarControlFrameInBacking {
++    return [iTermLauncherBar layOutInBacking:_tabBarBacking tabBar:self.tabBarControl];
+ }
+ 
+ - (void)layoutSubviewsWithVisibleBottomTabBarForWindow:(NSWindow *)thisWindow {
+@@ -2430,8 +2435,8 @@ - (void)spanHiddenSubviewsAlongFlexibleAxes {
+     // With a side tab bar the backing's height is flexible, so the control's
+     // stale margin inside the spanned backing would reach the window.
+     if (_tabBarBacking.isHidden && !_tabBarControlOnLoan &&
+-        !NSEqualRects(self.tabBarControl.frame, _tabBarBacking.bounds)) {
+-        self.tabBarControl.frame = _tabBarBacking.bounds;
++        !NSEqualRects(self.tabBarControl.frame, [self tabBarControlFrameInBacking])) {
++        self.tabBarControl.frame = [self tabBarControlFrameInBacking];
+     }
+ }
+ 
+diff --git a/sources/TerminalView/iTermTabBarControlView.m b/sources/TerminalView/iTermTabBarControlView.m
+index 27757c6..2767be9 100644
+--- a/sources/TerminalView/iTermTabBarControlView.m
++++ b/sources/TerminalView/iTermTabBarControlView.m
+@@ -331,7 +331,9 @@ - (BOOL)cellShouldShowTabProgressBar:(PSMTabBarCell *)cell {
+     // inline (in-session) fallback covers those. Gating only on isInOverflowMenu
+     // used to leave a horizontal collapsed member (zero frame, isInOverflowMenu==NO)
+     // returning YES, instantiating a phantom zero-size progress view.
+-    if (self.tabView.numberOfTabViewItems <= 1 ||
++    // A vertical bar shows progress in each tab's indicator instead.
++    if (self.orientation == PSMTabBarVerticalOrientation ||
++        self.tabView.numberOfTabViewItems <= 1 ||
+         cell.isPlaceholder ||
+         ![self cellIsDrawnInBar:cell] ||
+         ![self cellAllowsTabProgressBar:cell]) {

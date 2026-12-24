@@ -1,0 +1,780 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Launcher.AddItem" : {
+      "comment" : "Menu item and button that add a launch item",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Launch Item…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 항목 추가…"
+          }
+        }
+      }
+    },
+    "Launcher.AddVariable" : {
+      "comment" : "Button that adds an environment variable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Variable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "환경 변수 넣기"
+          }
+        }
+      }
+    },
+    "Launcher.AddVariant" : {
+      "comment" : "Button that adds another way to start the command",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Variation"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가 동작 넣기"
+          }
+        }
+      }
+    },
+    "Launcher.ChooseFile" : {
+      "comment" : "Button that picks a program or script to run",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose File…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 선택…"
+          }
+        }
+      }
+    },
+    "Launcher.ChooseFolder" : {
+      "comment" : "Menu item and button that open a panel for choosing a folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Folder…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더 선택…"
+          }
+        }
+      }
+    },
+    "Launcher.Command" : {
+      "comment" : "Label of the command field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명령"
+          }
+        }
+      }
+    },
+    "Launcher.CommandFooter" : {
+      "comment" : "Explains what happens to the command",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The command is typed into your shell. The terminal stays open when it ends."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명령은 셸에 그대로 입력됩니다. 끝난 뒤에도 터미널은 열려 있습니다."
+          }
+        }
+      }
+    },
+    "Launcher.CommandPrompt" : {
+      "comment" : "Placeholder in the command field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave empty for a plain terminal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비워 두면 터미널만 열립니다"
+          }
+        }
+      }
+    },
+    "Launcher.DuplicateItem" : {
+      "comment" : "Button that duplicates the selected launch item",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate Launch Item"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 항목 복제"
+          }
+        }
+      }
+    },
+    "Launcher.EditItems" : {
+      "comment" : "Menu item that opens the window for changing launch items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Launch Items…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 항목 편집…"
+          }
+        }
+      }
+    },
+    "Launcher.EditTitle" : {
+      "comment" : "Tab context menu item that changes the tab’s title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Title…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제목 수정…"
+          }
+        }
+      }
+    },
+    "Launcher.EditTitleHeading" : {
+      "comment" : "Heading of the sheet that changes a tab’s title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Title"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제목 수정"
+          }
+        }
+      }
+    },
+    "Launcher.EditTitleHint" : {
+      "comment" : "Explanation in the sheet that changes a tab’s title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave it empty to go back to the automatic title."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비워 두면 자동 제목으로 돌아갑니다."
+          }
+        }
+      }
+    },
+    "Launcher.EditorTitle" : {
+      "comment" : "Title of the window for changing launch items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launch Items"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 항목"
+          }
+        }
+      }
+    },
+    "Launcher.EmptyHint" : {
+      "comment" : "Shown in the launch item window when there is nothing to edit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A launch item runs a command in a folder you choose. Press + to add one."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 항목은 고른 폴더에서 명령을 실행합니다. + 를 눌러 추가하세요."
+          }
+        }
+      }
+    },
+    "Launcher.Environment" : {
+      "comment" : "Section listing environment variables",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environment Variables"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "환경 변수"
+          }
+        }
+      }
+    },
+    "Launcher.Folder" : {
+      "comment" : "Label of the picker that says where the command runs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더"
+          }
+        }
+      }
+    },
+    "Launcher.FolderAsk" : {
+      "comment" : "Folder choice: show a panel each time",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask each time"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매번 선택"
+          }
+        }
+      }
+    },
+    "Launcher.FolderFixed" : {
+      "comment" : "Folder choice: one folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always the same"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항상 같은 폴더"
+          }
+        }
+      }
+    },
+    "Launcher.FolderHome" : {
+      "comment" : "Folder choice: the home folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home folder"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 폴더"
+          }
+        }
+      }
+    },
+    "Launcher.Group" : {
+      "comment" : "Label of the field naming the tab group a launch item’s tabs join",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab group"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 그룹"
+          }
+        }
+      }
+    },
+    "Launcher.Icon" : {
+      "comment" : "Label of the icon picker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이콘"
+          }
+        }
+      }
+    },
+    "Launcher.LaunchPrompt" : {
+      "comment" : "Message in the panel for choosing a folder. The placeholder is the name of a launch item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a folder for %@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 항목을 시작할 폴더를 고르세요."
+          }
+        }
+      }
+    },
+    "Launcher.Launcher" : {
+      "comment" : "Title of the submenu in the Shell menu that lists launch items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launch"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 항목"
+          }
+        }
+      }
+    },
+    "Launcher.MenuToolTip" : {
+      "comment" : "Tooltip for the button that opens the launcher menu",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in a folder or start a launch item"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더에서 열기, 실행 항목 시작"
+          }
+        }
+      }
+    },
+    "Launcher.Name" : {
+      "comment" : "Label of a name field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름"
+          }
+        }
+      }
+    },
+    "Launcher.NewTerminal" : {
+      "comment" : "Button and menu item that open a terminal in a new tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Terminal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 터미널"
+          }
+        }
+      }
+    },
+    "Launcher.NewTerminalToolTip" : {
+      "comment" : "Tooltip for the button under a vertical tab bar that opens a terminal",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a terminal in a new tab"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 탭에 터미널 열기"
+          }
+        }
+      }
+    },
+    "Launcher.NoGroup" : {
+      "comment" : "Placeholder in the tab group field when no group is named",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        }
+      }
+    },
+    "Launcher.OpenButton" : {
+      "comment" : "Default button in the panel for choosing a folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열기"
+          }
+        }
+      }
+    },
+    "Launcher.OpenInFolder" : {
+      "comment" : "Menu item whose submenu opens a terminal in a folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Folder"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더에서 열기"
+          }
+        }
+      }
+    },
+    "Launcher.OpenTerminalPrompt" : {
+      "comment" : "Message in the panel for choosing a folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a folder to open a terminal in."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "터미널을 열 폴더를 고르세요."
+          }
+        }
+      }
+    },
+    "Launcher.Path" : {
+      "comment" : "Label of the folder path field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경로"
+          }
+        }
+      }
+    },
+    "Launcher.Remove" : {
+      "comment" : "Button that removes a row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "Launcher.RemoveItem" : {
+      "comment" : "Button that removes the selected launch item",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Launch Item"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 항목 삭제"
+          }
+        }
+      }
+    },
+    "Launcher.Start" : {
+      "comment" : "Menu item that starts a launch item the usual way, listed above its variations",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작"
+          }
+        }
+      }
+    },
+    "Launcher.TabColor" : {
+      "comment" : "Label of the color picker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색"
+          }
+        }
+      }
+    },
+    "Launcher.UntitledItem" : {
+      "comment" : "Name of a launch item that has not been named",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untitled"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름 없음"
+          }
+        }
+      }
+    },
+    "Launcher.UpstreamUpdateAvailable" : {
+      "comment" : "Shown when the official iTerm2 has a newer version. The placeholder is its version number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iTerm2 %@ is available. This build has its own additions, so the new version has to be merged and built."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iTerm2 %@ 버전이 나왔습니다. 이 앱은 기능을 더한 빌드라서, 새 버전을 합쳐 다시 빌드해야 합니다."
+          }
+        }
+      }
+    },
+    "Launcher.UseTabColor" : {
+      "comment" : "Toggle that gives a launch item’s tab group, or its tabs if they have no group, a color",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a color"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색 넣기"
+          }
+        }
+      }
+    },
+    "Launcher.Value" : {
+      "comment" : "Label of an environment variable’s value field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "값"
+          }
+        }
+      }
+    },
+    "Launcher.VariantArguments" : {
+      "comment" : "Label of the field with what a variation adds to the command",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to the end of the command"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명령 뒤에 붙일 내용"
+          }
+        }
+      }
+    },
+    "Launcher.Variants" : {
+      "comment" : "Section listing other ways to start the same command",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variations"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가 동작"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
