@@ -45,4 +45,4 @@ docs/           사용법
 
 ## 라이선스
 
-iTerm2 3.7.10 기반. GPL v2 이상 (실질적으로 v3)
+[GPL](LICENSE) (iTerm2 3.7.10 기반)
