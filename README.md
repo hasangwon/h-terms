@@ -46,3 +46,9 @@ docs/           사용법
 ## 라이선스
 
 [GPL](LICENSE) (iTerm2 3.7.10 기반)
+
+## 화면
+
+| 탭 | 실행 항목 |
+|---|---|
+| <img src="docs/images/tabs.png" width="330"> | <img src="docs/images/launch-item.png" width="330"> |
