@@ -18,7 +18,7 @@ iTerm2 기반 세로 탭 터미널 (macOS)
 curl -fsSL https://raw.githubusercontent.com/hasangwon/h-terms/main/install.sh | zsh
 ```
 
-업데이트도 같은 명령. 사용법은 [docs/guide.md](docs/guide.md)
+사용법: [docs/guide.md](docs/guide.md)
 
 ## 빌드
 
