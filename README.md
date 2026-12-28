@@ -13,7 +13,7 @@ iTerm2 기반 세로 탭 터미널 (macOS)
 
 ## 설치
 
-애플 실리콘, macOS 13 이상
+애플 실리콘(M1 이후), macOS 13 이상. 인텔 맥 미지원
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hasangwon/h-terms/main/install.sh | zsh
