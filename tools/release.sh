@@ -8,6 +8,7 @@ source ${0:A:h}/config.sh
 export GH_TOKEN=$(gh auth token --user ${REPO%%/*})
 
 [[ -d $SRC ]] && $ROOT/tools/save.sh
+$ROOT/tools/test.sh
 [[ -z $(git -C $ROOT status --porcelain) ]] || { echo "커밋하지 않은 변경이 있습니다."; exit 1 }
 COMMIT=$(git -C $ROOT rev-parse HEAD)
 TAG=v$APP_VERSION

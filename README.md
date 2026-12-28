@@ -43,6 +43,7 @@ Launcher/       추가한 코드
 iterm2.patch    iTerm2 수정 내용
 assets/         아이콘
 tools/          빌드, 배포 스크립트
+tests/          테스트
 docs/           사용법
 ```
 

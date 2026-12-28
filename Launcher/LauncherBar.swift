@@ -61,12 +61,12 @@ final class LauncherBar: NSView {
         separator.boxType = .separator
         addSubview(separator)
 
-        newButton.configure(symbolName: "plus", toolTip: LauncherStrings.newTerminalToolTip)
+        newButton.configure(symbol: .plus, toolTip: LauncherStrings.newTerminalToolTip)
         newButton.target = self
         newButton.action = #selector(newTerminal(_:))
         addSubview(newButton)
 
-        menuButton.configure(symbolName: "chevron.down", toolTip: LauncherStrings.menuToolTip)
+        menuButton.configure(symbol: .chevronDown, toolTip: LauncherStrings.menuToolTip)
         menuButton.target = self
         menuButton.action = #selector(showMenu(_:))
         // As a menu button does, so press, drag, and release picks an item.
@@ -183,7 +183,7 @@ private final class LauncherBarButton: NSButton {
         }
     }
 
-    func configure(symbolName: String, toolTip: String) {
+    func configure(symbol: SFSymbol, toolTip: String) {
         isBordered = false
         bezelStyle = .regularSquare
         title = ""
@@ -191,7 +191,7 @@ private final class LauncherBarButton: NSButton {
         imageHugsTitle = true
         font = .systemFont(ofSize: NSFont.systemFontSize(for: .small) + 1)
         contentTintColor = .secondaryLabelColor
-        image = NSImage(systemSymbolName: symbolName, accessibilityDescription: toolTip)?
+        image = NSImage(systemSymbolName: symbol.rawValue, accessibilityDescription: toolTip)?
             .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 11, weight: .medium))
         self.toolTip = toolTip
     }

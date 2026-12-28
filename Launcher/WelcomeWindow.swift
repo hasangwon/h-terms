@@ -51,9 +51,9 @@ private struct WelcomeView: View {
         VStack(spacing: 28) {
             AppTitle(title: title)
             VStack(alignment: .leading, spacing: 16) {
-                feature("sidebar.left", LauncherStrings.featureTabs, LauncherStrings.featureTabsDetail)
-                feature("play.square", LauncherStrings.featureItems, LauncherStrings.featureItemsDetail)
-                feature("checkmark.circle", LauncherStrings.featureStatus, LauncherStrings.featureStatusDetail)
+                feature(.sidebarLeft, LauncherStrings.featureTabs, LauncherStrings.featureTabsDetail)
+                feature(.playSquare, LauncherStrings.featureItems, LauncherStrings.featureItemsDetail)
+                feature(.checkmarkCircle, LauncherStrings.featureStatus, LauncherStrings.featureStatusDetail)
             }
             HStack(spacing: 10) {
                 Button(LauncherStrings.guide) { openURL(ForkLinks.guide) }
@@ -72,9 +72,9 @@ private struct WelcomeView: View {
         .fixedSize()
     }
 
-    private func feature(_ symbolName: String, _ title: String, _ detail: String) -> some View {
+    private func feature(_ symbol: SFSymbol, _ title: String, _ detail: String) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: symbolName)
+            Image(systemName: symbol.rawValue)
                 .font(.system(size: 22))
                 .foregroundColor(.accentColor)
                 .frame(width: 32)

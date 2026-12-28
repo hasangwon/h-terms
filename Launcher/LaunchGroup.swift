@@ -16,7 +16,7 @@ struct LaunchGroup: Equatable {
     let symbolName: String
 
     /// For a group whose items have different icons.
-    private static let mixedSymbolName = "square.on.square"
+    private static let mixedSymbolName = SFSymbol.squareOnSquare.rawValue
 
     init(of item: LaunchItem, in items: [LaunchItem]) {
         let members = Self.members(of: item, in: items)

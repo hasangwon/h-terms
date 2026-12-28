@@ -25,11 +25,11 @@ final class LauncherMenu: NSObject, NSMenuDelegate {
     func populate(_ menu: NSMenu) {
         menu.removeAllItems()
         let store = LaunchItemStore.shared
-        menu.addItem(actionItem(LauncherStrings.newTerminal, symbolName: "terminal") {
+        menu.addItem(actionItem(LauncherStrings.newTerminal, symbolName: SFSymbol.terminal.rawValue) {
             Launcher.openTerminal(in: $0)
         })
         let folderItem = NSMenuItem(title: LauncherStrings.openInFolder, action: nil, keyEquivalent: "")
-        folderItem.image = Self.image("folder")
+        folderItem.image = Self.image(SFSymbol.folder.rawValue)
         folderItem.submenu = folderMenu(recentFolders: store.recentFolders) {
             Launcher.openTerminal(folder: $0, in: $1)
         }
@@ -125,7 +125,7 @@ final class LauncherMenu: NSObject, NSMenuDelegate {
             // Two folders with the same name need their paths to tell them apart.
             let isAmbiguous = names.filter { $0 == name }.count > 1
             let item = actionItem(isAmbiguous ? (path as NSString).abbreviatingWithTildeInPath : name,
-                                  symbolName: "folder") {
+                                  symbolName: SFSymbol.folder.rawValue) {
                 open(path, $0)
             }
             item.toolTip = (path as NSString).abbreviatingWithTildeInPath

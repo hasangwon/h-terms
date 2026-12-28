@@ -149,10 +149,10 @@ private struct LaunchItemEditorView: View {
             }
             Divider()
             HStack(spacing: 2) {
-                button("plus", LauncherStrings.addItem) { model.add() }
-                button("minus", LauncherStrings.removeItem) { model.removeSelection() }
+                button(.plus, LauncherStrings.addItem) { model.add() }
+                button(.minus, LauncherStrings.removeItem) { model.removeSelection() }
                     .disabled(model.selection == nil)
-                button("plus.square.on.square", LauncherStrings.duplicateItem) { model.duplicateSelection() }
+                button(.plusSquareOnSquare, LauncherStrings.duplicateItem) { model.duplicateSelection() }
                     .disabled(model.selection == nil)
                 Spacer()
             }
@@ -160,9 +160,9 @@ private struct LaunchItemEditorView: View {
         }
     }
 
-    private func button(_ symbolName: String, _ help: String, action: @escaping () -> Void) -> some View {
+    private func button(_ symbol: SFSymbol, _ help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbolName).frame(width: 22, height: 18)
+            Image(systemName: symbol.rawValue).frame(width: 22, height: 18)
         }
         .buttonStyle(.borderless)
         .help(help)
@@ -255,7 +255,7 @@ private struct LaunchItemForm: View {
 
     private func addButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: "plus")
+            Label(title, systemImage: SFSymbol.plus.rawValue)
         }
         .buttonStyle(.borderless)
     }
@@ -269,7 +269,7 @@ private struct LaunchItemForm: View {
             TextField(secondLabel, text: second, prompt: Text(secondLabel))
                 .font(.system(.body, design: .monospaced))
             Button(action: remove) {
-                Image(systemName: "minus.circle")
+                Image(systemName: SFSymbol.minusCircle.rawValue)
             }
             .buttonStyle(.borderless)
             .help(LauncherStrings.remove)

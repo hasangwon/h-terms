@@ -74,6 +74,7 @@ defaults delete local.iterm-one.data
 `src/` 수정 후
 
 ```bash
+tools/test.sh                                 # 테스트. 빌드 없이 몇 초
 tools/build.sh dev && tools/package.sh dev    # 개발용 빌드
 tools/save.sh                                 # 수정 내용을 Launcher/, iterm2.patch 로 저장
 git commit -am "..." && git push

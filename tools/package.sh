@@ -46,7 +46,7 @@ python3 -I $ROOT/tools/brand.py $APP $APP_NAME $SRC
 # 디버그 정보에는 빌드한 맥의 사용자 폴더 경로가 남는다.
 [[ $1 == release ]] && strip -S $APP/Contents/MacOS/iTerm2
 
-# 안쪽부터 바깥쪽 순서로 서명한다. runtime 은 다른 프로그램이 앱 안에 코드를 끼워 넣지 못하게 막는다.
+# 실행 파일을 먼저, 그것을 담은 묶음을 나중에 서명한다. runtime 은 다른 프로그램이 앱 안에 코드를 끼워 넣지 못하게 막는다.
 ENTITLEMENTS=$WORK/entitlements.plist
 cp $ROOT/tools/entitlements.plist $ENTITLEMENTS
 KEYCHAIN=()
@@ -64,15 +64,24 @@ if [[ $1 == release || -z $ID ]]; then
 fi
 sign() { codesign --force --options runtime $KEYCHAIN --sign ${ID:--} "$@" 2>&1 | grep -v 'replacing existing' || true }
 xattr -cr $APP
-find $APP/Contents -depth \( -name '*.framework' -o -name '*.xpc' -o -name '*.appex' -o -name '*.app' -o -name '*.dylib' \) -print0 |
-  while IFS= read -r -d '' item; do sign "$item"; done
 find $APP/Contents -type f -perm +111 -not -path '*/_CodeSignature/*' -print0 |
   while IFS= read -r -d '' item; do
-    [[ $item == $APP/Contents/MacOS/iTerm2 || $item == */*.framework/* || $item == *.xpc/* || $item == *.appex/* || $item == *.app/Contents/*.app/* ]] && continue
-    [[ $(file -b "$item") == Mach-O* ]] && sign "$item"
+    [[ $(file -b "$item") == Mach-O* ]] || continue
+    # 애플 실리콘 전용이므로 함께 들어온 인텔용 코드는 뺀다.
+    if [[ $(lipo -archs "$item") == *x86_64*arm64* ]]; then
+      lipo "$item" -thin arm64 -output $WORK/thin
+      cat $WORK/thin > "$item"
+    fi
+    sign "$item"
   done
+find $APP/Contents -depth \( -name '*.framework' -o -name '*.xpc' -o -name '*.appex' -o -name '*.app' -o -name '*.dylib' \) -print0 |
+  while IFS= read -r -d '' item; do sign "$item"; done
 sign --entitlements $ENTITLEMENTS $APP
 codesign --verify --deep --strict $APP
+# 업데이트 도구의 서명자가 앱과 다르면 앱의 요청을 거부해 업데이트가 안 된다.
+team() { codesign -dv "$1" 2>&1 | grep TeamIdentifier }
+UPDATER=$APP/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate
+[[ $(team $APP) == $(team $UPDATER) ]] || { echo "업데이트 도구의 서명이 앱과 다릅니다."; exit 1 }
 
 mkdir -p $DIST
 [[ -e "$DIST/$APP_NAME.app" ]] && mv "$DIST/$APP_NAME.app" "$WORK/previous.app"

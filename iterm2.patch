@@ -494,7 +494,7 @@ index 5dca276..174821d 100644
          return NO;
      }
 diff --git a/sources/AppKit/iTermApplicationDelegate.m b/sources/AppKit/iTermApplicationDelegate.m
-index 1a8e97c..b5c7a6e 100644
+index 1a8e97c..0f56345 100644
 --- a/sources/AppKit/iTermApplicationDelegate.m
 +++ b/sources/AppKit/iTermApplicationDelegate.m
 @@ -65,7 +65,6 @@
@@ -521,15 +521,17 @@ index 1a8e97c..b5c7a6e 100644
          return;
      }
      [[iTermController sharedInstance] setStartingUp:YES];
-@@ -2782,7 +2781,6 @@ - (void)performStartupActivities {
+@@ -2780,9 +2779,6 @@ - (void)performStartupActivities {
+     // window; started any earlier, the first terminal window would open on top
+     // of it and take focus.
      [[iTermSoftwareUpdater shared] start];
-     // Independent of Sparkle: a second appcast that is published only when Sparkle
-     // itself is known to be broken in a shipped version.
+-    // Independent of Sparkle: a second appcast that is published only when Sparkle
+-    // itself is known to be broken in a shipped version.
 -    [[iTermBackupUpdateChecker shared] start];
  }
  
  - (BOOL)shouldOpenUntitledFileAfterRunningAutoLaunchScripts:(BOOL)ranAutoLaunchScripts {
-@@ -3719,7 +3717,7 @@ - (IBAction)openQuickly:(id)sender {
+@@ -3719,7 +3715,7 @@ - (IBAction)openQuickly:(id)sender {
  }
  
  - (IBAction)showAbout:(id)sender {
@@ -538,7 +540,7 @@ index 1a8e97c..b5c7a6e 100644
  }
  
  - (void)clearAllDownloads:(id)sender {
-@@ -3731,10 +3729,7 @@ - (void)clearAllUploads:(id)sender{
+@@ -3731,10 +3727,7 @@ - (void)clearAllUploads:(id)sender{
  }
  
  - (IBAction)showHelp:(id)sender {

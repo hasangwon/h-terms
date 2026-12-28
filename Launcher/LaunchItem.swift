@@ -29,7 +29,7 @@ struct LaunchItem: Codable, Equatable, Identifiable {
         var arguments = ""
     }
 
-    static let defaultSymbolName = "terminal"
+    static let defaultSymbolName = SFSymbol.terminal.rawValue
 
     var id = UUID()
     var name = ""
