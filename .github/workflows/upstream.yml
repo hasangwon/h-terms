@@ -1,0 +1,24 @@
+# 새 iTerm2 버전이 나오면 이슈로 알린다. 합치는 방법은 docs/guide.md 에 있다.
+name: iTerm2 새 버전 확인
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(sed -n 's/^ITERM_VERSION="\(.*\)"/\1/p' tools/config.sh)
+          latest=$(git ls-remote --tags --refs https://github.com/gnachman/iTerm2 | sed -nE 's#.*refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$#\1#p' | sort -V | tail -1)
+          echo "지금 $current, 최신 $latest"
+          [ "$(printf '%s\n' "$current" "$latest" | sort -V | tail -1)" != "$current" ] || exit 0
+          title="iTerm2 $latest"
+          gh issue list --state all --search "in:title \"$title\"" --json title --jq '.[].title' | grep -qxF "$title" && exit 0
+          gh issue create --title "$title" --body "\`tools/setup.sh $latest\` · https://iterm2.com/downloads.html"

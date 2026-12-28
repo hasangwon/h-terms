@@ -175,10 +175,102 @@ enum LauncherStrings {
         defaultValue: "Leave it empty to go back to the automatic title.",
         table: "Launcher",
         comment: "Explanation in the sheet that changes a tab’s title")
-    static func upstreamUpdateAvailable(_ version: String) -> String {
-        return String(localized: "Launcher.UpstreamUpdateAvailable",
-                      defaultValue: "iTerm2 \(version) is available. This build has its own additions, so the new version has to be merged and built.",
+    static func byDeveloper(_ name: String) -> String {
+        return String(localized: "Launcher.ByDeveloper",
+                      defaultValue: "by \(name)",
                       table: "Launcher",
-                      comment: "Shown when the official iTerm2 has a newer version. The placeholder is its version number.")
+                      comment: "The developer’s name, shown smaller beside the app’s name")
     }
+    static let tagline = String(localized: "Launcher.Tagline",
+        defaultValue: "A terminal with vertical tabs, based on iTerm2",
+        table: "Launcher",
+        comment: "One line about the app, under its name")
+    static func welcome(_ app: String) -> String {
+        return String(localized: "Launcher.Welcome",
+                      defaultValue: "Welcome to \(app)",
+                      table: "Launcher",
+                      comment: "Title of the window shown the first time the app is opened, and the menu item that opens it. The placeholder is the app’s name.")
+    }
+    static let featureTabs = String(localized: "Launcher.FeatureTabs",
+        defaultValue: "Vertical Tabs",
+        table: "Launcher",
+        comment: "Welcome window: name of a feature")
+    static let featureTabsDetail = String(localized: "Launcher.FeatureTabsDetail",
+        defaultValue: "Folder names and titles down the left side",
+        table: "Launcher",
+        comment: "Welcome window: about vertical tabs")
+    static let featureItems = String(localized: "Launcher.FeatureItems",
+        defaultValue: "Launch Items",
+        table: "Launcher",
+        comment: "Welcome window: name of a feature")
+    static let featureItemsDetail = String(localized: "Launcher.FeatureItemsDetail",
+        defaultValue: "Save a command and start it in any folder",
+        table: "Launcher",
+        comment: "Welcome window: about launch items")
+    static let featureStatus = String(localized: "Launcher.FeatureStatus",
+        defaultValue: "Task Status",
+        table: "Launcher",
+        comment: "Welcome window: name of a feature")
+    static let featureStatusDetail = String(localized: "Launcher.FeatureStatusDetail",
+        defaultValue: "See what is working, done or waiting for you",
+        table: "Launcher",
+        comment: "Welcome window: about task status in tabs")
+    static let getStarted = String(localized: "Launcher.GetStarted",
+        defaultValue: "Get Started",
+        table: "Launcher",
+        comment: "Default button in the welcome window, which closes it")
+    static func about(_ app: String) -> String {
+        return String(localized: "Launcher.About",
+                      defaultValue: "About \(app)",
+                      table: "Launcher",
+                      comment: "Title of the About window. The placeholder is the app’s name.")
+    }
+    static let version = String(localized: "Launcher.Version",
+        defaultValue: "Version",
+        table: "Launcher",
+        comment: "Label in the About window")
+    static let commit = String(localized: "Launcher.Commit",
+        defaultValue: "Commit",
+        table: "Launcher",
+        comment: "Label in the About window for the source code revision")
+    static let basedOn = String(localized: "Launcher.BasedOn",
+        defaultValue: "Based on",
+        table: "Launcher",
+        comment: "Label in the About window for the iTerm2 version this is built on")
+    static let guide = String(localized: "Launcher.Guide",
+        defaultValue: "Guide",
+        table: "Launcher",
+        comment: "Button that opens the user guide")
+    static let whatsNew = String(localized: "Launcher.WhatsNew",
+        defaultValue: "What’s New",
+        table: "Launcher",
+        comment: "Button and menu item that open the list of changes")
+    static let license = String(localized: "Launcher.License",
+        defaultValue: "License",
+        table: "Launcher",
+        comment: "Button that opens the license")
+    static let supportUpstream = String(localized: "Launcher.SupportUpstream",
+        defaultValue: "Support iTerm2",
+        table: "Launcher",
+        comment: "Link to iTerm2’s donation page")
+    static let upstreamManual = String(localized: "Launcher.UpstreamManual",
+        defaultValue: "iTerm2 Manual",
+        table: "Launcher",
+        comment: "Menu item that opens iTerm2’s documentation")
+    static let reportProblem = String(localized: "Launcher.ReportProblem",
+        defaultValue: "Report a Problem…",
+        table: "Launcher",
+        comment: "Menu item and button that open a GitHub issue")
+    static let crashTitle = String(localized: "Launcher.CrashTitle",
+        defaultValue: "The app quit unexpectedly last time",
+        table: "Launcher",
+        comment: "Heading of the window shown after a crash")
+    static let crashDetail = String(localized: "Launcher.CrashDetail",
+        defaultValue: "Reporting opens a GitHub issue with the crash filled in. You can check and edit it before you submit it.",
+        table: "Launcher",
+        comment: "Explanation in the window shown after a crash")
+    static let close = String(localized: "Launcher.Close",
+        defaultValue: "Close",
+        table: "Launcher",
+        comment: "Button that closes the window shown after a crash")
 }

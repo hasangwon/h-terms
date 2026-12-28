@@ -472,18 +472,84 @@ index c52eb62..e49e67f 100644
  			name = iTerm2SharedARC;
  			productName = SSKeychain;
  			productReference = A667195C1DCE36C3000CE608 /* libiTerm2SharedARC.a */;
+diff --git a/sources/API/iTermOptionalComponentDownloadWindowController.m b/sources/API/iTermOptionalComponentDownloadWindowController.m
+index 5dca276..174821d 100644
+--- a/sources/API/iTermOptionalComponentDownloadWindowController.m
++++ b/sources/API/iTermOptionalComponentDownloadWindowController.m
+@@ -11,6 +11,7 @@
+ #import "NSArray+iTerm.h"
+ #import "NSObject+iTerm.h"
+ #import "NSStringITerm.h"
++#import "iTerm2SharedARC-Swift.h"
+ 
+ @import Sparkle;
+ 
+@@ -224,7 +225,7 @@ - (iTermDownloadableComponentInfo *)infoGivenExistingFullComponent:(NSNumber *)e
+ 
+ - (BOOL)iTermVersionAtLeast:(NSString *)minVersion
+                      atMost:(NSString *)maxVersion {
+-    NSString *version = [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
++    NSString *version = [iTermForkIdentity upstreamVersion];
+     if (!version) {
+         return NO;
+     }
 diff --git a/sources/AppKit/iTermApplicationDelegate.m b/sources/AppKit/iTermApplicationDelegate.m
-index 1a8e97c..6168ae8 100644
+index 1a8e97c..b5c7a6e 100644
 --- a/sources/AppKit/iTermApplicationDelegate.m
 +++ b/sources/AppKit/iTermApplicationDelegate.m
-@@ -1666,6 +1666,7 @@ - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
+@@ -65,7 +65,6 @@
+ #import "iTerm2SharedARC-Swift.h"
+ #import "iTermGraphDatabase.h"
+ #import "iTermAPIHelper.h"
+-#import "iTermAboutWindowController.h"
+ #import "iTermAdvancedSettingsModel.h"
+ #import "iTermAdvancedSettingsModel.h"
+ #import "iTermAppHotKeyProvider.h"
+@@ -1666,6 +1665,7 @@ - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
      // When running an isolated instance via -suite, overlay the suite name on
      // the dock icon so it's obvious which instance this dock icon belongs to.
      [iTermSuiteDockTileView configureDockTileIfNeeded];
-+    [iTermLauncherMainMenu install];
++    [iTermForkApp applicationDidFinishLaunching];
      [[iTermFlowControlMonitor instance] start];
  
      // Record whether the previous shutdown ran to completion. +lastShutdownWasClean
+@@ -2731,7 +2731,6 @@ - (void)performStartupActivities {
+         // iTerm2 was launched with "open file" that turns off startup activities.
+         [_untitledWindowStateMachine didFinishInitialization];
+         [[iTermSoftwareUpdater shared] start];
+-        [[iTermBackupUpdateChecker shared] start];
+         return;
+     }
+     [[iTermController sharedInstance] setStartingUp:YES];
+@@ -2782,7 +2781,6 @@ - (void)performStartupActivities {
+     [[iTermSoftwareUpdater shared] start];
+     // Independent of Sparkle: a second appcast that is published only when Sparkle
+     // itself is known to be broken in a shipped version.
+-    [[iTermBackupUpdateChecker shared] start];
+ }
+ 
+ - (BOOL)shouldOpenUntitledFileAfterRunningAutoLaunchScripts:(BOOL)ranAutoLaunchScripts {
+@@ -3719,7 +3717,7 @@ - (IBAction)openQuickly:(id)sender {
+ }
+ 
+ - (IBAction)showAbout:(id)sender {
+-    [[iTermAboutWindowController sharedInstance] showWindow:self];
++    [iTermForkApp showAbout];
+ }
+ 
+ - (void)clearAllDownloads:(id)sender {
+@@ -3731,10 +3729,7 @@ - (void)clearAllUploads:(id)sender{
+ }
+ 
+ - (IBAction)showHelp:(id)sender {
+-    [[NSWorkspace sharedWorkspace] it_openURL:[NSURL URLWithString:@"https://www.iterm2.com/documentation.html"]
+-                                       target:nil
+-                                        style:iTermOpenStyleTab
+-                                       window:nil];
++    [iTermForkApp showHelp];
+ }
+ 
+ - (iTermScriptsMenuController *)scriptsMenuController {
 diff --git a/sources/AppKit/main.m b/sources/AppKit/main.m
 index 3db7250..3a9a914 100644
 --- a/sources/AppKit/main.m
@@ -561,9 +627,27 @@ index 35b725f..738b6d5 100644
  // restoration rather than news.
  @property(nonatomic, readonly) BOOL tabStatusIsBeingRestored;
 diff --git a/sources/PTYSession/PTYSession.m b/sources/PTYSession/PTYSession.m
-index 3cd700d..9949f64 100644
+index 3cd700d..a952a29 100644
 --- a/sources/PTYSession/PTYSession.m
 +++ b/sources/PTYSession/PTYSession.m
+@@ -3727,7 +3727,7 @@ - (NSDictionary *)environmentForNewJobFromEnvironment:(NSDictionary *)environmen
+     }
+     if ([iTermAdvancedSettingsModel shouldSetLCTerminal]) {
+         env[@"LC_TERMINAL"] = @"iTerm2";
+-        env[@"LC_TERMINAL_VERSION"] = [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
++        env[@"LC_TERMINAL_VERSION"] = [iTermForkIdentity upstreamVersion];
+     }
+     if (env[PWD_ENVNAME] == nil && _sshState == iTermSSHStateNone) {
+         // Set "PWD"
+@@ -3749,7 +3749,7 @@ - (NSDictionary *)environmentForNewJobFromEnvironment:(NSDictionary *)environmen
+         env[@"TERM_FEATURES"] = [VT100Output encodedTermFeaturesForCapabilities:[self capabilities]];
+     }
+     env[@"ITERM_SESSION_ID"] = itermId;
+-    env[@"TERM_PROGRAM_VERSION"] = [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
++    env[@"TERM_PROGRAM_VERSION"] = [iTermForkIdentity upstreamVersion];
+     env[@"TERM_SESSION_ID"] = itermId;
+     env[@"TERM_PROGRAM"] = @"iTerm.app";
+     env[@"COLORTERM"] = @"truecolor";
 @@ -13054,14 +13054,8 @@ - (BOOL)shouldAcceptKeyDownEvent:(NSEvent *)event {
          }
          _lastInput = [NSDate timeIntervalSinceReferenceDate];
@@ -599,6 +683,23 @@ index 3cd700d..9949f64 100644
  - (void)clearTabStatus {
      if (![_tabStatusController clearStatus]) {
          return;
+diff --git a/sources/PasswordManager/AdapterPasswordDataSource.swift b/sources/PasswordManager/AdapterPasswordDataSource.swift
+index 9d8ed93..6070fa1 100644
+--- a/sources/PasswordManager/AdapterPasswordDataSource.swift
++++ b/sources/PasswordManager/AdapterPasswordDataSource.swift
+@@ -146,11 +146,7 @@ class AdapterPasswordDataSource: CommandLinePasswordDataSource {
+         self.identifier = identifier
+         self.accountNameCodec = accountNameCodec
+         // Get iTerm2 version
+-        if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+-            self.iTermVersion = version
+-        } else {
+-            self.iTermVersion = "unknown"
+-        }
++        self.iTermVersion = ForkIdentity.upstreamVersion
+         userAccountID = iTermUserDefaults.userDefaults().string(forKey: userAccountKey + identifier)
+     }
+ 
 diff --git a/sources/ProcessInfo/iTermWorkingDirectoryPoller.m b/sources/ProcessInfo/iTermWorkingDirectoryPoller.m
 index e8373a9..3ec7f49 100644
 --- a/sources/ProcessInfo/iTermWorkingDirectoryPoller.m
@@ -922,3 +1023,103 @@ index 27757c6..2767be9 100644
          cell.isPlaceholder ||
          ![self cellIsDrawnInBar:cell] ||
          ![self cellAllowsTabProgressBar:cell]) {
+diff --git a/sources/VT100/VT100Output.m b/sources/VT100/VT100Output.m
+index 6c8067c..6bb9fa9 100644
+--- a/sources/VT100/VT100Output.m
++++ b/sources/VT100/VT100Output.m
+@@ -5,6 +5,7 @@
+ #import "NSStringITerm.h"
+ #import "iTermAdvancedSettingsModel.h"
+ #import "iTermTerminfo.h"
++#import "iTerm2SharedARC-Swift.h"
+ 
+ #define MEDIAN(min_, mid_, max_) MAX(MIN(mid_, max_), min_)
+ 
+@@ -929,7 +930,7 @@ - (NSData *)reportiTerm2Version {
+     // We uppercase the string to ensure it does not contain a "n".
+     // The [ must never be followed by a 0 (see the isiterm2.sh script for justification).
+     NSString *version = [NSString stringWithFormat:@"%c[ITERM2 %@n", ESC,
+-                         [[[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"] uppercaseString]];
++                         [[iTermForkIdentity upstreamVersion] uppercaseString]];
+     return [version dataUsingEncoding:NSUTF8StringEncoding];
+ }
+ 
+@@ -1193,7 +1194,7 @@ - (NSData *)reportTertiaryDeviceAttribute {
+ }
+ 
+ - (NSData *)reportExtendedDeviceAttribute {
+-    NSString *versionString = [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
++    NSString *versionString = [iTermForkIdentity upstreamVersion];
+     NSString *reportString = [NSString stringWithFormat:@"%cP>|iTerm2 %@%c\\", ESC, versionString, ESC];
+     return [reportString dataUsingEncoding:NSUTF8StringEncoding];
+ }
+diff --git a/sources/Workgroups/WorkgroupUsageToolbarItem.swift b/sources/Workgroups/WorkgroupUsageToolbarItem.swift
+index fdda98c..a781883 100644
+--- a/sources/Workgroups/WorkgroupUsageToolbarItem.swift
++++ b/sources/Workgroups/WorkgroupUsageToolbarItem.swift
+@@ -215,15 +215,6 @@ class WorkgroupUsageToolbarItem: SessionToolbarGenericView {
+ 
+     // iTerm2's convention for flagging an error in the UI.
+     private static let errorPrefix = "🐞 "
+-    // New-issue page for reportable usage errors. GitLab pre-fills the
+-    // form from issue[title]/issue[description] query params, so the link
+-    // itself carries the report and the user usually needn't paste.
+-    private static let bugReportBaseURL =
+-        "https://gitlab.com/gnachman/iterm2/-/work_items/new"
+-    // Dedicated issue template (.gitlab/issue_templates/AI Usage.md).
+-    // Selecting it keeps the project's default template (and its unrelated
+-    // boilerplate) out of the report.
+-    private static let bugReportTemplate = "AI Usage"
+     // Cap the URL-borne description; the full report always goes to the
+     // clipboard as a fallback for anything a long URL would truncate.
+     private static let maxURLDescription = 2000
+@@ -859,10 +850,7 @@ class WorkgroupUsageToolbarItem: SessionToolbarGenericView {
+         return lines.joined(separator: "\n")
+     }
+ 
+-    // Build the GitLab new-issue URL with the report pre-filled via the
+-    // issue[title]/issue[description] query params. Returns the bare page
+-    // URL if composition somehow fails, so the button still does something
+-    // useful (open the tracker) with the report on the clipboard.
++    // Build the new-issue URL with the report pre-filled.
+     private static func bugReportURL(title: String, body: String) -> URL? {
+         let trimmed = body.count > maxURLDescription
+             ? String(body.prefix(maxURLDescription))
+@@ -871,15 +859,7 @@ class WorkgroupUsageToolbarItem: SessionToolbarGenericView {
+                          defaultValue: "…(truncated; full report copied to your clipboard)",
+                          comment: "Appended to a pre-filled bug report body when it was shortened to fit the URL")
+             : body
+-        guard var components = URLComponents(string: bugReportBaseURL) else {
+-            return URL(string: bugReportBaseURL)
+-        }
+-        components.queryItems = [
+-            URLQueryItem(name: "issuable_template", value: bugReportTemplate),
+-            URLQueryItem(name: "issue[title]", value: title),
+-            URLQueryItem(name: "issue[description]", value: trimmed),
+-        ]
+-        return components.url ?? URL(string: bugReportBaseURL)
++        return ForkLinks.newIssue(["title": title, "body": trimmed])
+     }
+ 
+     private func rebuildRows(count: Int) {
+diff --git a/sources/iTermController/iTermController.m b/sources/iTermController/iTermController.m
+index f71f5e1..078a362 100644
+--- a/sources/iTermController/iTermController.m
++++ b/sources/iTermController/iTermController.m
+@@ -45,7 +45,6 @@
+ #import "PreferencePanel.h"
+ #import "PseudoTerminal.h"
+ #import "NSApplication+iTerm.h"
+-#import "UKCrashReporter.h"
+ #import "VT100Screen.h"
+ #import "WindowArrangements.h"
+ #import "iTerm.h"
+@@ -142,7 +141,7 @@ - (instancetype)init {
+         // A test host would offer to report any recent iTerm2 crash in a modal window, which
+         // blocks button and menu actions in the tests that follow.
+         if (![NSApp isRunningUnitTests]) {
+-            UKCrashReporterCheckForCrash();
++            [iTermForkProblemReporter checkForCrash];
+         }
+ 
+         // create the "~/Library/Application Support/iTerm2" directory if it does not exist

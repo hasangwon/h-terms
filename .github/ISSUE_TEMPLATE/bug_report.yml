@@ -1,0 +1,37 @@
+name: 문제 신고 / Bug report
+description: 안 되는 것, 갑자기 종료되는 것
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 문제 / What happened
+      description: 스크린샷 첨부 가능
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법 / Steps to reproduce
+      placeholder: |
+        1.
+        2.
+  - type: input
+    id: version
+    attributes:
+      label: H-Terms 버전 / Version
+      description: 메뉴 막대 H-Terms > H-Terms에 관하여
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS 버전 / macOS version
+    validations:
+      required: true
+  - type: textarea
+    id: crash
+    attributes:
+      label: 오류 내용 / Crash log
+      description: 앱에서 신고하면 자동 입력
+      render: text

@@ -9,6 +9,7 @@ iTerm2 기반 세로 탭 터미널 (macOS)
 - 탭 그룹, 색
 - 작업 중 / 완료 / 응답 대기 표시
 - 탭 제목 수정
+- 앱 안에서 업데이트
 
 ## 설치
 
@@ -18,7 +19,9 @@ iTerm2 기반 세로 탭 터미널 (macOS)
 curl -fsSL https://raw.githubusercontent.com/hasangwon/h-terms/main/install.sh | zsh
 ```
 
-사용법: [docs/guide.md](docs/guide.md)
+- 사용법: [docs/guide.md](docs/guide.md)
+- 변경 기록: [CHANGELOG.md](CHANGELOG.md)
+- 문제 신고: [Issues](https://github.com/hasangwon/h-terms/issues)
 
 ## 빌드
 

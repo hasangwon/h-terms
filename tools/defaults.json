@@ -6,7 +6,9 @@
     "NSQuitAlwaysKeepsWindows": true,
     "ShowSuiteNameInDockIcon": false,
     "UseCustomTabBarFontSize": true,
-    "CustomTabBarFontSize": 13.0
+    "CustomTabBarFontSize": 13.0,
+    "NoSyncHideDonateLabel": true,
+    "NoSyncTipsDisabled": true
   },
   "profile": {
     "Show Rich Tab Content": true,

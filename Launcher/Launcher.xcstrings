@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Launcher.About" : {
+      "comment" : "Title of the About window. The placeholder is the app’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 관하여"
+          }
+        }
+      }
+    },
     "Launcher.AddItem" : {
       "comment" : "Menu item and button that add a launch item",
       "extractionState" : "manual",
@@ -55,6 +73,42 @@
         }
       }
     },
+    "Launcher.BasedOn" : {
+      "comment" : "Label in the About window for the iTerm2 version this is built on",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기반"
+          }
+        }
+      }
+    },
+    "Launcher.ByDeveloper" : {
+      "comment" : "The developer’s name, shown smaller beside the app’s name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        }
+      }
+    },
     "Launcher.ChooseFile" : {
       "comment" : "Button that picks a program or script to run",
       "extractionState" : "manual",
@@ -87,6 +141,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "폴더 선택…"
+          }
+        }
+      }
+    },
+    "Launcher.Close" : {
+      "comment" : "Button that closes the window shown after a crash",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
           }
         }
       }
@@ -141,6 +213,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "비워 두면 터미널만 열립니다"
+          }
+        }
+      }
+    },
+    "Launcher.Commit" : {
+      "comment" : "Label in the About window for the source code revision",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋"
+          }
+        }
+      }
+    },
+    "Launcher.CrashDetail" : {
+      "comment" : "Explanation in the window shown after a crash",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reporting opens a GitHub issue with the crash filled in. You can check and edit it before you submit it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고를 누르면 오류 내용이 채워진 GitHub 이슈가 열립니다. 올리기 전에 확인하고 고칠 수 있습니다."
+          }
+        }
+      }
+    },
+    "Launcher.CrashTitle" : {
+      "comment" : "Heading of the window shown after a crash",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app quit unexpectedly last time"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난번에 앱이 갑자기 종료되었습니다"
           }
         }
       }
@@ -289,6 +415,114 @@
         }
       }
     },
+    "Launcher.FeatureItems" : {
+      "comment" : "Welcome window: name of a feature",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launch Items"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 항목"
+          }
+        }
+      }
+    },
+    "Launcher.FeatureItemsDetail" : {
+      "comment" : "Welcome window: about launch items",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a command and start it in any folder"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자주 쓰는 명령을 등록하고 폴더를 골라 실행"
+          }
+        }
+      }
+    },
+    "Launcher.FeatureStatus" : {
+      "comment" : "Welcome window: name of a feature",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Task Status"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작업 상태"
+          }
+        }
+      }
+    },
+    "Launcher.FeatureStatusDetail" : {
+      "comment" : "Welcome window: about task status in tabs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See what is working, done or waiting for you"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작업 중, 완료, 응답 대기를 탭에 표시"
+          }
+        }
+      }
+    },
+    "Launcher.FeatureTabs" : {
+      "comment" : "Welcome window: name of a feature",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertical Tabs"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세로 탭"
+          }
+        }
+      }
+    },
+    "Launcher.FeatureTabsDetail" : {
+      "comment" : "Welcome window: about vertical tabs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder names and titles down the left side"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더 이름과 제목을 왼쪽에 표시"
+          }
+        }
+      }
+    },
     "Launcher.Folder" : {
       "comment" : "Label of the picker that says where the command runs",
       "extractionState" : "manual",
@@ -361,6 +595,24 @@
         }
       }
     },
+    "Launcher.GetStarted" : {
+      "comment" : "Default button in the welcome window, which closes it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Started"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작하기"
+          }
+        }
+      }
+    },
     "Launcher.Group" : {
       "comment" : "Label of the field naming the tab group a launch item’s tabs join",
       "extractionState" : "manual",
@@ -393,6 +645,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "탭 그룹이 같은 항목끼리 한 묶음이 되고 색도 같이 씁니다."
+          }
+        }
+      }
+    },
+    "Launcher.Guide" : {
+      "comment" : "Button that opens the user guide",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용법"
           }
         }
       }
@@ -447,6 +717,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "실행 항목"
+          }
+        }
+      }
+    },
+    "Launcher.License" : {
+      "comment" : "Button that opens the license",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "License"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이선스"
           }
         }
       }
@@ -631,6 +919,24 @@
         }
       }
     },
+    "Launcher.ReportProblem" : {
+      "comment" : "Menu item and button that open a GitHub issue",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Problem…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제 신고…"
+          }
+        }
+      }
+    },
     "Launcher.Start" : {
       "comment" : "Menu item that starts a launch item the usual way, listed above its variations",
       "extractionState" : "manual",
@@ -645,6 +951,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시작"
+          }
+        }
+      }
+    },
+    "Launcher.SupportUpstream" : {
+      "comment" : "Link to iTerm2’s donation page",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support iTerm2"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iTerm2 후원"
           }
         }
       }
@@ -667,6 +991,24 @@
         }
       }
     },
+    "Launcher.Tagline" : {
+      "comment" : "One line about the app, under its name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A terminal with vertical tabs, based on iTerm2"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iTerm2 기반 세로 탭 터미널"
+          }
+        }
+      }
+    },
     "Launcher.UntitledItem" : {
       "comment" : "Name of a launch item that has not been named",
       "extractionState" : "manual",
@@ -685,20 +1027,20 @@
         }
       }
     },
-    "Launcher.UpstreamUpdateAvailable" : {
-      "comment" : "Shown when the official iTerm2 has a newer version. The placeholder is its version number.",
+    "Launcher.UpstreamManual" : {
+      "comment" : "Menu item that opens iTerm2’s documentation",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iTerm2 %@ is available. This build has its own additions, so the new version has to be merged and built."
+            "value" : "iTerm2 Manual"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iTerm2 %@ 버전이 나왔습니다. 이 앱은 기능을 더한 빌드라서, 새 버전을 합쳐 다시 빌드해야 합니다."
+            "value" : "iTerm2 설명서"
           }
         }
       }
@@ -753,6 +1095,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "추가 동작"
+          }
+        }
+      }
+    },
+    "Launcher.Version" : {
+      "comment" : "Label in the About window",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전"
+          }
+        }
+      }
+    },
+    "Launcher.Welcome" : {
+      "comment" : "Title of the window shown the first time the app is opened, and the menu item that opens it. The placeholder is the app’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to %@"
+          }
+        }
+      }
+    },
+    "Launcher.WhatsNew" : {
+      "comment" : "Button and menu item that open the list of changes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s New"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 기능"
           }
         }
       }

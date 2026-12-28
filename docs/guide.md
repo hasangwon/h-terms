@@ -53,7 +53,21 @@ defaults import local.iterm-one.data ~/Desktop/h-terms.plist
 
 ## 업데이트
 
-설치 명령 재실행. 실행 중이면 H-Terms 종료 시 교체
+- 자동 확인. 새 버전이 있으면 변경 내용과 함께 알림
+- 직접 확인: 메뉴 막대 `H-Terms > 업데이트 확인…`
+- 자동 확인 끄기: `설정 > 일반 > 소프트웨어 업데이트`
+
+## 문제 신고
+
+메뉴 막대 `도움말 > 문제 신고…`. 버전이 채워진 GitHub 이슈가 열림
+
+## 삭제
+
+`~/Applications/H-Terms.app` 삭제. 설정까지 지우려면
+
+```bash
+defaults delete local.iterm-one.data
+```
 
 ## 개발
 
@@ -63,10 +77,17 @@ defaults import local.iterm-one.data ~/Desktop/h-terms.plist
 tools/build.sh dev && tools/package.sh dev    # 개발용 빌드
 tools/save.sh                                 # 수정 내용을 Launcher/, iterm2.patch 로 저장
 git commit -am "..." && git push
-tools/release.sh                              # 빌드 후 Releases 업로드
 ```
 
 새 파일은 `src/sources/Launcher/` 안에만 추가
+
+## 배포
+
+1. `tools/config.sh`의 `APP_VERSION` 올리기
+2. `CHANGELOG.md`에 같은 버전 내용 추가
+3. 커밋, 푸시 후 `tools/release.sh`
+
+처음 한 번은 `tools/keys.sh`로 서명 키 생성. 키는 이 맥의 키체인에만 저장. 업데이트 키를 잃으면 기존 사용자는 재설치 필요
 
 ## iTerm2 버전 올리기
 

@@ -1,0 +1,14 @@
+name: 기능 제안 / Feature request
+description: 있으면 좋겠는 것
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 제안 / Idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 필요한 상황 / Use case
