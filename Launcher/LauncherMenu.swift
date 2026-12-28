@@ -54,7 +54,7 @@ final class LauncherMenu: NSObject, NSMenuDelegate {
     // MARK: - Items
 
     private func menuItem(for item: LaunchItem, recentFolders: [String]) -> NSMenuItem {
-        let title = item.name.isEmpty ? LauncherStrings.untitledItem : item.name
+        let title = item.displayName
         guard item.folderMode == .ask else {
             guard !item.variants.isEmpty else {
                 return actionItem(title, symbolName: item.symbolName) {

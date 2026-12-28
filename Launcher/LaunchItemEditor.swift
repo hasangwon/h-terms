@@ -14,6 +14,7 @@ final class LaunchItemEditorWindowController: NSWindowController {
     static let shared = LaunchItemEditorWindowController()
 
     private let model = LaunchItemEditorModel(store: .shared)
+    private let groupUpdater = LaunchGroupUpdater(store: .shared)
 
     private init() {
         let window = NSWindow(contentViewController: NSHostingController(rootView: LaunchItemEditorView(model: model)))
@@ -58,6 +59,7 @@ final class LaunchItemEditorModel: ObservableObject {
     func add() {
         var item = LaunchItem()
         item.name = LauncherStrings.untitledItem
+        item.tabColorHex = LaunchItemStore.unusedColorHex(in: store.items)
         store.items.append(item)
         selection = item.id
     }
@@ -68,6 +70,9 @@ final class LaunchItemEditorModel: ObservableObject {
         }
         var copy = store.items[index]
         copy.id = UUID()
+        if copy.trimmedGroupName.isEmpty {
+            copy.tabColorHex = LaunchItemStore.unusedColorHex(in: store.items)
+        }
         store.items.insert(copy, at: index + 1)
         selection = copy.id
     }
@@ -96,7 +101,8 @@ private struct LaunchItemEditorView: View {
             Divider()
             if let index = store.items.firstIndex(where: { $0.id == model.selection }) {
                 // Look the item up by id each time: its index changes when items move.
-                LaunchItemForm(item: binding(for: store.items[index]))
+                LaunchItemForm(item: binding(for: store.items[index]),
+                               colorHex: colorBinding(for: store.items[index]))
                     .id(store.items[index].id)
             } else {
                 Text(LauncherStrings.emptyHint)
@@ -119,12 +125,25 @@ private struct LaunchItemEditorView: View {
         })
     }
 
+    private func colorBinding(for item: LaunchItem) -> Binding<String> {
+        return Binding(get: {
+            LaunchGroup(of: item, in: store.items).colorHex
+        }, set: { hex in
+            store.setColorHex(hex, ofGroupOf: item)
+        })
+    }
+
     private var sidebar: some View {
         VStack(spacing: 0) {
             SwiftUI.List(selection: $model.selection) {
                 ForEach(store.items) { item in
-                    Label(item.name.isEmpty ? LauncherStrings.untitledItem : item.name, systemImage: item.symbolName)
-                        .tag(item.id)
+                    Label {
+                        Text(item.displayName)
+                    } icon: {
+                        Image(systemName: item.symbolName)
+                            .foregroundColor(Color(nsColor: LaunchGroup(of: item, in: store.items).color ?? .systemGray))
+                    }
+                    .tag(item.id)
                 }
                 .onMove { store.items.move(fromOffsets: $0, toOffset: $1) }
             }
@@ -153,6 +172,7 @@ private struct LaunchItemEditorView: View {
 
 private struct LaunchItemForm: View {
     @Binding var item: LaunchItem
+    @Binding var colorHex: String
 
     private static let symbolNames = [
         "terminal", "apple.terminal", "sparkles", "brain", "bubble.left", "person", "building.2",
@@ -169,8 +189,14 @@ private struct LaunchItemForm: View {
                         Image(systemName: name).tag(name)
                     }
                 }
-                tabColor
-                TextField(LauncherStrings.group, text: $item.groupName, prompt: Text(LauncherStrings.noGroup))
+                ColorPicker(LauncherStrings.tabColor, selection: Binding(get: {
+                    Color(nsColor: NSColor(fromHexString: colorHex) ?? .systemGray)
+                }, set: { color in
+                    colorHex = NSColor(color).hex
+                }), supportsOpacity: false)
+                TextField(LauncherStrings.group, text: $item.groupName, prompt: Text(item.displayName))
+            } footer: {
+                footer(LauncherStrings.groupFooter)
             }
             Section {
                 HStack(alignment: .firstTextBaseline) {
@@ -219,22 +245,6 @@ private struct LaunchItemForm: View {
     }
 
     // MARK: - Pieces
-
-    @ViewBuilder
-    private var tabColor: some View {
-        Toggle(LauncherStrings.useTabColor, isOn: Binding(get: {
-            !item.tabColorHex.isEmpty
-        }, set: { isOn in
-            item.tabColorHex = isOn ? NSColor.systemOrange.hex : ""
-        }))
-        if !item.tabColorHex.isEmpty {
-            ColorPicker(LauncherStrings.tabColor, selection: Binding(get: {
-                Color(nsColor: NSColor(fromHexString: item.tabColorHex) ?? .systemOrange)
-            }, set: { color in
-                item.tabColorHex = NSColor(color).hex
-            }), supportsOpacity: false)
-        }
-    }
 
     private func footer(_ text: String) -> some View {
         Text(text)

@@ -379,6 +379,24 @@
         }
       }
     },
+    "Launcher.GroupFooter" : {
+      "comment" : "Explains the tab group field, which is empty for an item with a group of its own",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Items with the same tab group go together and have one color."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 그룹이 같은 항목끼리 한 묶음이 되고 색도 같이 씁니다."
+          }
+        }
+      }
+    },
     "Launcher.Icon" : {
       "comment" : "Label of the icon picker",
       "extractionState" : "manual",
@@ -501,24 +519,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "새 탭에 터미널 열기"
-          }
-        }
-      }
-    },
-    "Launcher.NoGroup" : {
-      "comment" : "Placeholder in the tab group field when no group is named",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "None"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "없음"
           }
         }
       }
@@ -699,24 +699,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iTerm2 %@ 버전이 나왔습니다. 이 앱은 기능을 더한 빌드라서, 새 버전을 합쳐 다시 빌드해야 합니다."
-          }
-        }
-      }
-    },
-    "Launcher.UseTabColor" : {
-      "comment" : "Toggle that gives a launch item’s tab group, or its tabs if they have no group, a color",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use a color"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "색 넣기"
           }
         }
       }

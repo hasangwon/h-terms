@@ -15,8 +15,8 @@ enum Launcher {
         var folder: String
         var commandLine = ""
         var environment = [String: String]()
-        var groupName = ""
-        var color: NSColor?
+        /// The item the tab is for, or nil for a plain terminal.
+        var item: LaunchItem?
     }
 
     // MARK: - Entry points
@@ -54,8 +54,7 @@ enum Launcher {
             open(Request(folder: folder,
                          commandLine: item.commandLine(variant: variant),
                          environment: item.environmentDictionary,
-                         groupName: item.groupName.trimmingCharacters(in: .whitespaces),
-                         color: item.tabColorHex.isEmpty ? nil : NSColor(fromHexString: item.tabColorHex)),
+                         item: item),
                  in: window)
         }
     }
@@ -125,14 +124,16 @@ enum Launcher {
                                   profile: [AnyHashable: Any],
                                   in window: PseudoTerminal,
                                   didMakeSession: @escaping (PTYSession?) -> Void) {
-        let groupID = existingGroupID(named: request.groupName, in: window)
+        let groupID = request.item.flatMap {
+            LaunchGroup.existingGroupID(for: $0, in: LaunchItemStore.shared.items, window: window)
+        }
         window.asyncCreateTab(withProfile: profile,
                               withCommand: nil,
                               environment: request.environment,
                               tabIndex: groupID.flatMap { indexAfterGroup($0, in: window) },
                               didMakeSession: { [weak window] session in
-            if let session, let window {
-                place(session, groupID: groupID, request: request, in: window)
+            if let session, let window, let item = request.item {
+                place(session, in: window, groupID: groupID, item: item)
             }
             didMakeSession(session)
         }, completion: { session, ok in
@@ -143,13 +144,6 @@ enum Launcher {
         })
     }
 
-    private static func existingGroupID(named name: String, in window: PseudoTerminal) -> String? {
-        guard !name.isEmpty else {
-            return nil
-        }
-        return window.tabs()?.first { $0.tabGroupID != nil && $0.tabGroupName == name }?.tabGroupID
-    }
-
     private static func indexAfterGroup(_ groupID: String, in window: PseudoTerminal) -> NSNumber? {
         guard let last = window.tabs(inGroup: groupID)?.last else {
             return nil
@@ -158,19 +152,23 @@ enum Launcher {
         return index == NSNotFound ? nil : NSNumber(value: index + 1)
     }
 
-    /// Puts the tab in its group. The color marks the group once rather than every
-    /// tab in it, and an existing group keeps the color it has.
-    private static func place(_ session: PTYSession, groupID: String?, request: Request, in window: PseudoTerminal) {
+    /// Puts the tab in the group, or in a new one if there is none.
+    private static func place(_ session: PTYSession, in window: PseudoTerminal, groupID: String?, item: LaunchItem) {
         if let groupID {
             window.addTab(for: session, toGroupWithID: groupID)
-        } else if !request.groupName.isEmpty, let tab = window.tab(for: session) {
-            let newGroupID = window.addTab(tab, toNewGroupWithName: request.groupName)
-            if let color = request.color, let newGroupID {
-                window.setTabGroupColor(color, forGroupID: newGroupID)
-            }
-        } else if let color = request.color {
-            // Belongs to the session, not the profile, so that it is saved and restored.
-            session.tabColor = color
+            return
         }
+        guard let tab = window.tab(for: session) else {
+            return
+        }
+        // A group is defined by its tabs, so describing it on this one makes it.
+        let group = LaunchGroup(of: item, in: LaunchItemStore.shared.items)
+        let newGroupID = LaunchGroup.newGroupID(for: item)
+        tab.clearGroupParent()
+        tab.tabGroupID = newGroupID
+        tab.tabGroupName = group.name
+        tab.tabGroupColor = group.color
+        tab.tabGroupCollapsed = false
+        window.addTab(for: session, toGroupWithID: newGroupID)
     }
 }

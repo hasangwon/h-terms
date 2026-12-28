@@ -39,9 +39,9 @@ struct LaunchItem: Codable, Equatable, Identifiable {
     var folderPath = ""
     var environment = [Variable]()
     var variants = [Variant]()
-    /// Tabs join the group with this name. Empty means no group.
+    /// The tab group to share with other items. Empty means one of its own. See LaunchGroup.
     var groupName = ""
-    /// Colors the group, or the tab if there is no group. Empty means the usual color.
+    /// The color of the group.
     var tabColorHex = ""
 }
 
@@ -67,6 +67,19 @@ extension LaunchItem {
                   variants: value(.variants, []),
                   groupName: value(.groupName, ""),
                   tabColorHex: value(.tabColorHex, ""))
+    }
+
+    var trimmedGroupName: String {
+        return groupName.trimmingCharacters(in: .whitespaces)
+    }
+
+    var effectiveGroupName: String {
+        return trimmedGroupName.isEmpty ? displayName : trimmedGroupName
+    }
+
+    var displayName: String {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        return trimmed.isEmpty ? LauncherStrings.untitledItem : trimmed
     }
 
     func commandLine(variant: Variant?) -> String {

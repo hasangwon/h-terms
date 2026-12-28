@@ -87,10 +87,6 @@ enum LauncherStrings {
         defaultValue: "Icon",
         table: "Launcher",
         comment: "Label of the icon picker")
-    static let useTabColor = String(localized: "Launcher.UseTabColor",
-        defaultValue: "Use a color",
-        table: "Launcher",
-        comment: "Toggle that gives a launch item’s tab group, or its tabs if they have no group, a color")
     static let tabColor = String(localized: "Launcher.TabColor",
         defaultValue: "Color",
         table: "Launcher",
@@ -99,10 +95,10 @@ enum LauncherStrings {
         defaultValue: "Tab group",
         table: "Launcher",
         comment: "Label of the field naming the tab group a launch item’s tabs join")
-    static let noGroup = String(localized: "Launcher.NoGroup",
-        defaultValue: "None",
+    static let groupFooter = String(localized: "Launcher.GroupFooter",
+        defaultValue: "Items with the same tab group go together and have one color.",
         table: "Launcher",
-        comment: "Placeholder in the tab group field when no group is named")
+        comment: "Explains the tab group field, which is empty for an item with a group of its own")
     static let command = String(localized: "Launcher.Command",
         defaultValue: "Command",
         table: "Launcher",

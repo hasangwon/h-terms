@@ -46,8 +46,21 @@ index c1bd251..d031fec 100644
          effectiveProgress = PSMProgressStopped;
      }
      switch (effectiveProgress) {
+diff --git a/ThirdParty/PSMTabBarControl/source/PSMTabGroup.h b/ThirdParty/PSMTabBarControl/source/PSMTabGroup.h
+index b7b8f75..ab70c8a 100644
+--- a/ThirdParty/PSMTabBarControl/source/PSMTabGroup.h
++++ b/ThirdParty/PSMTabBarControl/source/PSMTabGroup.h
+@@ -31,6 +31,8 @@ NS_ASSUME_NONNULL_BEGIN
+ // For a section heading, dimmer text before the name, such as the parent
+ // directory of the directory the name gives.
+ @property (nonatomic, readonly, nullable) NSString *detail;
++// Shown before the name in a vertical bar.
++@property (nonatomic, readonly, nullable) NSImage *icon;
+ @end
+ 
+ // Supplies group definitions to the tab bar by identifier. The window
 diff --git a/ThirdParty/PSMTabBarControl/source/PSMTahoeTabStyle.swift b/ThirdParty/PSMTabBarControl/source/PSMTahoeTabStyle.swift
-index 5ed527e..4e62554 100644
+index 5ed527e..322872b 100644
 --- a/ThirdParty/PSMTabBarControl/source/PSMTahoeTabStyle.swift
 +++ b/ThirdParty/PSMTabBarControl/source/PSMTahoeTabStyle.swift
 @@ -56,10 +56,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
@@ -120,7 +133,43 @@ index 5ed527e..4e62554 100644
      }
  
      // The selected tab is a pill, which is mark enough.
-@@ -1203,7 +1235,7 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1144,6 +1176,35 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+         return (group?.color ?? NSColor.systemBlue, Self.backgroundColor, group?.name ?? "")
+     }
+ 
++    // Draws the group's icon at the left of `rect`, where its name would go, and
++    // returns what is left for the name. A chip in a horizontal bar is only as wide
++    // as its name, so there is no icon there.
++    private func drawTabGroupIcon(forGroupID groupID: String, bar: PSMTabBarControl, in rect: NSRect) -> NSRect {
++        guard orientation == .verticalOrientation,
++              let icon = bar.tabGroupDataSource?.tabGroup(withIdentifier: groupID)?.icon ?? nil else {
++            return rect
++        }
++        // Icons differ in width. Center them in one column so the names line up.
++        let column: CGFloat = 16
++        let gap: CGFloat = 4
++        guard rect.width > column + gap else {
++            return rect
++        }
++        icon.draw(in: NSRect(x: rect.minX + (column - icon.size.width) / 2.0,
++                             y: rect.midY - icon.size.height / 2.0,
++                             width: icon.size.width,
++                             height: icon.size.height),
++                  from: .zero,
++                  operation: .sourceOver,
++                  fraction: 1,
++                  respectFlipped: true,
++                  hints: nil)
++        return NSRect(x: rect.minX + column + gap,
++                      y: rect.minY,
++                      width: rect.width - column - gap,
++                      height: rect.height)
++    }
++
+     @objc func tabGroupRunOutset() -> CGFloat {
+         return Self.groupRunOutset
+     }
+@@ -1203,7 +1264,7 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
              if horizontal {
                  self.drawTabGroupRun(chip: chip, tabsRect: tabsRect, firstTab: firstTab, groupID: gid, bar: bar)
              } else {
@@ -129,7 +178,7 @@ index 5ed527e..4e62554 100644
              }
          })
          // A fully collapsed run has no visible member tabs, so the run block
-@@ -1261,10 +1293,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1261,10 +1322,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
          let leftOut = (bar.orientation == .horizontalOrientation)
              ? leftOutset(forChip: chip, bar: bar)
              : outset
@@ -143,7 +192,7 @@ index 5ed527e..4e62554 100644
          guard pill.width > 0, pill.height > 0 else {
              return
          }
-@@ -1294,13 +1327,18 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1294,13 +1356,18 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
          }
          let radius = outsetCornerRadius(for: pill, outset: outset)
  
@@ -168,7 +217,17 @@ index 5ed527e..4e62554 100644
  
          // Label: "Name  N" (or just "N" when unnamed), left-aligned, leaving room
          // for the chevron at the right.
-@@ -1359,10 +1397,12 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1319,7 +1386,8 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+                               width: max(0, capsule.width - pad * 2 - attentionW - chevronW),
+                               height: textHeight)
+         PSMTabSearchHighlight.highlighting(NSAttributedString(string: label, attributes: attrs),
+-                                           query: tabBar?.searchHighlightQuery).draw(in: textRect)
++                                           query: tabBar?.searchHighlightQuery)
++            .draw(in: drawTabGroupIcon(forGroupID: groupID, bar: bar, in: textRect))
+ 
+         // Attention icon for the hidden members, in a slot reserved between the
+         // label and the chevron whether or not there is an icon to show.
+@@ -1359,10 +1427,12 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
          // expanded one -- not thinner or inset. The solid body fill above stops at
          // pill.insetBy(0.5); this stroke, centered there, carries the group color
          // back out to the pill edge to match.
@@ -185,7 +244,7 @@ index 5ed527e..4e62554 100644
  
          // Drop-target feedback: while a dragged tab is poised to join this
          // collapsed group, ring the pill in the accent color so the user sees the
-@@ -1494,10 +1534,9 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1494,10 +1564,9 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
      // capsule hugs the first (top) tab.
      private func drawTabGroupRunVertical(chip: PSMTabBarCell,
                                           tabsRect: NSRect,
@@ -197,7 +256,7 @@ index 5ed527e..4e62554 100644
          // Match the collapsed chip's label color (labelColor) so a group's name
          // reads the same collapsed or expanded, rather than taking the first tab's
          // text color.
-@@ -1505,10 +1544,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1505,10 +1574,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
  
          let chipFrame = chip.frame
          let outset = runOutset(forChip: chip)
@@ -211,7 +270,7 @@ index 5ed527e..4e62554 100644
          // Clamp the bottom to the top of the first cell after the group so the
          // outline never overlaps it. During a slide the last member can be
          // momentarily zero-height, whose backgroundRect extent + outset would
-@@ -1523,60 +1563,19 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1523,60 +1593,19 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
          guard pill.width > 0, pill.height > 0 else {
              return
          }
@@ -280,7 +339,7 @@ index 5ed527e..4e62554 100644
          let capsuleMargin = Self.groupNameCapsuleMargin
          let font = Self.groupNameFont
          let textHeight = ceil(font.ascender - font.descender)
-@@ -1585,9 +1584,6 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1585,9 +1614,6 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
                               y: pill.minY + capsuleMargin,
                               width: pill.width - capsuleMargin * 2,
                               height: capsuleHeight)
@@ -290,9 +349,13 @@ index 5ed527e..4e62554 100644
  
          if !name.isEmpty {
              let para = NSMutableParagraphStyle()
-@@ -1604,12 +1600,6 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1602,14 +1628,9 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+                                   width: max(0, capsule.width - textInset * 2),
+                                   height: textHeight)
              PSMTabSearchHighlight.highlighting(NSAttributedString(string: name, attributes: attrs),
-                                            query: tabBar?.searchHighlightQuery).draw(in: textRect)
+-                                           query: tabBar?.searchHighlightQuery).draw(in: textRect)
++                                           query: tabBar?.searchHighlightQuery)
++                .draw(in: drawTabGroupIcon(forGroupID: groupID, bar: bar, in: textRect))
          }
 -
 -        // Enclosing pill outline (1pt), inset a half point so the stroke is crisp.
@@ -303,7 +366,7 @@ index 5ed527e..4e62554 100644
      }
  
      var dividerColor: NSColor {
-@@ -1738,6 +1728,13 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1738,6 +1759,13 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
                                          highlightAmount: CGFloat,
                                          window: NSWindow?) -> NSColor {
          DLog("Computing effective background color for tab with color \(String(describing: tabColor)) selected=\(selected) highlight=\(highlightAmount)")
@@ -317,7 +380,7 @@ index 5ed527e..4e62554 100644
          let base = backgroundColorSelected(selected, highlightAmount: highlightAmount).it_srgbForColor(in: window)
          DLog("base=\(base)")
          
-@@ -1773,10 +1770,17 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -1773,10 +1801,17 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
                                            highlightAmount: CGFloat,
                                            horizontal: Bool,
                                            isHighlighted: Bool) {
@@ -337,7 +400,7 @@ index 5ed527e..4e62554 100644
          // On macOS 27 an unselected tab that isn't under the mouse is just the
          // bar, so leave the bar (and its rim) showing.
          let drawsFill: Bool
-@@ -2234,6 +2238,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
+@@ -2234,6 +2269,11 @@ class PSMTahoeTabStyle: NSObject, PSMTabStyle {
          DLog("cell=\(cell)")
          let selected = (cell.state == .on)
          
@@ -536,6 +599,102 @@ index 3cd700d..9949f64 100644
  - (void)clearTabStatus {
      if (![_tabStatusController clearStatus]) {
          return;
+diff --git a/sources/ProcessInfo/iTermWorkingDirectoryPoller.m b/sources/ProcessInfo/iTermWorkingDirectoryPoller.m
+index e8373a9..3ec7f49 100644
+--- a/sources/ProcessInfo/iTermWorkingDirectoryPoller.m
++++ b/sources/ProcessInfo/iTermWorkingDirectoryPoller.m
+@@ -14,11 +14,17 @@
+ 
+ typedef void (^iTermWorkingDirectoryPollerClosure)(NSString * _Nullable);
+ 
++// How long to keep looking for a new session's directory.
++static const NSTimeInterval iTermWorkingDirectoryPollerRetryInterval = 0.5;
++static const NSInteger iTermWorkingDirectoryPollerMaxRetries = 20;
++
+ @implementation iTermWorkingDirectoryPoller {
+     iTermRateLimitedUpdate *_pwdPollRateLimit;
+     BOOL _okToPollForWorkingDirectoryChange;
+     BOOL _haveFoundInitialDirectory;
+     BOOL _wantsPoll;
++    BOOL _retryIsScheduled;
++    NSInteger _numberOfRetries;
+     NSInteger _generation;
+     NSMutableArray<iTermWorkingDirectoryPollerClosure> *_completions;
+     // Parallel to _completions: the request stamp when each was added.
+@@ -79,6 +85,8 @@ - (void)poll {
+ 
+ - (void)invalidateOutstandingRequests {
+     _generation += 1;
++    // Something better than polling gives the directory now.
++    _numberOfRetries = iTermWorkingDirectoryPollerMaxRetries;
+ }
+ 
+ #pragma mark - Private
+@@ -115,6 +123,7 @@ - (void)pollForWorkingDirectory {
+     pid_t pid = [self.delegate workingDirectoryPollerProcessID];
+     if (pid == -1) {
+         DLog(@"No pid!");
++        [self retryUnlessInitialDirectoryWasFound];
+         return;
+     }
+     __weak __typeof(self) weakSelf = self;
+@@ -129,6 +138,31 @@ - (void)pollForWorkingDirectory {
+     }];
+ }
+ 
++// A new session has no directory to find until its shell is running. Without this, a
++// session whose shell starts after the last line feed has none until a key is pressed.
++- (void)retryUnlessInitialDirectoryWasFound {
++    if (_haveFoundInitialDirectory ||
++        _retryIsScheduled ||
++        _numberOfRetries >= iTermWorkingDirectoryPollerMaxRetries) {
++        return;
++    }
++    _numberOfRetries += 1;
++    _retryIsScheduled = YES;
++    __weak __typeof(self) weakSelf = self;
++    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(iTermWorkingDirectoryPollerRetryInterval * NSEC_PER_SEC)),
++                   dispatch_get_main_queue(), ^{
++        [weakSelf retry];
++    });
++}
++
++- (void)retry {
++    _retryIsScheduled = NO;
++    if (!_haveFoundInitialDirectory && _numberOfRetries < iTermWorkingDirectoryPollerMaxRetries) {
++        DLog(@"Retry %@", @(_numberOfRetries));
++        [self pollForWorkingDirectory];
++    }
++}
++
+ - (void)addOneTimeCompletion:(void (^)(NSString * _Nullable))completion {
+     [_completions addObject:completion];
+     [_completionStamps addObject:@([self.delegate workingDirectoryPollerRequestStamp])];
+@@ -149,6 +183,9 @@ - (void)setDirectory:(NSString *)directory
+         requestStamp:(NSInteger)requestStamp {
+     DLog(@"setDirectory:%@ generation:%@ requestStamp:%@", directory, @(generation), @(requestStamp));
+     [self didInferWorkingDirectory:directory valid:generation == _generation requestStamp:requestStamp];
++    if (!directory) {
++        [self retryUnlessInitialDirectoryWasFound];
++    }
+     [self pollIfNeeded];
+ }
+ 
+diff --git a/sources/TabGroups/iTermTabGroup.swift b/sources/TabGroups/iTermTabGroup.swift
+index 3fa1a41..df81a60 100644
+--- a/sources/TabGroups/iTermTabGroup.swift
++++ b/sources/TabGroups/iTermTabGroup.swift
+@@ -29,6 +29,10 @@ final class iTermTabGroup: NSObject, PSMTabGroup {
+     @objc var isSectionHeading = false
+     // Shown before a section heading’s name, dimmer.
+     @objc var detail: String?
++    // The icon of the launch item the group is for.
++    @objc var icon: NSImage? {
++        return isSectionHeading ? nil : LaunchGroup.icon(groupID: uniqueIdentifier, name: name, color: color)
++    }
+ 
+     @objc init(uniqueIdentifier: String, name: String, color: NSColor, parentIdentifier: String?) {
+         self.uniqueIdentifier = uniqueIdentifier
 diff --git a/sources/TerminalView/PTYTab.h b/sources/TerminalView/PTYTab.h
 index d5d220a..e847199 100644
 --- a/sources/TerminalView/PTYTab.h
