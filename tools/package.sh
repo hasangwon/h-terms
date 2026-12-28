@@ -34,6 +34,9 @@ done
 cp $ROOT/assets/icon.icns $APP/Contents/Resources/launcher.icns
 python3 -I $ROOT/tools/brand.py $APP $APP_NAME
 
+# 디버그 정보에는 빌드한 맥의 사용자 폴더 경로가 남는다.
+[[ $1 == release ]] && strip -S $APP/Contents/MacOS/iTerm2
+
 # 안쪽부터 바깥쪽 순서로 서명한다. runtime 은 다른 프로그램이 앱 안에 코드를 끼워 넣지 못하게 막는다.
 ENTITLEMENTS=$WORK/entitlements.plist
 cp $ROOT/tools/entitlements.plist $ENTITLEMENTS
